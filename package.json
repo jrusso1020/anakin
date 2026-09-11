@@ -64,7 +64,7 @@
     "@types/react-dom": "^19.2.4",
     "gatsby-plugin-postcss": "^6.16.0",
     "gatsby-plugin-root-import": "^2.0.8",
-    "oxfmt": "^0.63.0",
+    "oxfmt": "^0.67.0",
     "oxlint": "^1.78.0",
     "postcss": "^8.5.23",
     "tailwindcss": "^4.3.3"
