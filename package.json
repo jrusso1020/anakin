@@ -54,7 +54,7 @@
     "tailwindcss-animate": "^1.0.7",
     "typeface-merriweather": "^1.1.13",
     "typeface-montserrat": "^1.1.13",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
