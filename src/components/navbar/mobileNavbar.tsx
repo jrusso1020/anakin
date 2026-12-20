@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react"
 import { useStaticQuery, graphql } from "gatsby"
 import { GatsbyImage } from "gatsby-plugin-image"
-import { HamburgerIcon, GithubIcon, LinkedInIcon } from "../icons"
-import NavLink from "./navLink"
+import { HamburgerIcon } from "../icons"
+import SocialLinks from "./socialLinks"
+import NavLinks from "./navLinks"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar } from "@/components/ui/avatar"
 import { ThemeToggle } from "../theme-toggle"
@@ -81,6 +82,7 @@ const MobileNavbar = ({ location }: Props) => {
               onClick={() => setShowNav(!showNav)}
               className="p-2 rounded-lg hover:bg-accent transition-colors"
               aria-label="Toggle navigation"
+              aria-expanded={showNav}
             >
               <HamburgerIcon className="h-6 w-6" />
             </button>
@@ -107,28 +109,11 @@ const MobileNavbar = ({ location }: Props) => {
               {/* Navigation Links */}
               <Card className="border-border bg-card">
                 <CardContent className="p-4">
-                  <nav className="space-y-1">
-                    <NavLink
-                      partiallyActive={
-                        !["/about/"].includes(location.pathname) &&
-                        !location.pathname.includes("tags")
-                      }
-                      to={"/"}
-                    >
-                      Blog
-                    </NavLink>
-                    <NavLink
-                      partiallyActive={location.pathname === "/about/"}
-                      to={"/about/"}
-                    >
-                      About
-                    </NavLink>
-                    <NavLink
-                      partiallyActive={location.pathname.includes("tags")}
-                      to={"/tags/"}
-                    >
-                      Tags
-                    </NavLink>
+                  <nav>
+                    <NavLinks
+                      pathname={location.pathname}
+                      onNavigate={() => setShowNav(false)}
+                    />
                   </nav>
                 </CardContent>
               </Card>
@@ -153,24 +138,7 @@ const MobileNavbar = ({ location }: Props) => {
                       <p className="text-sm text-muted-foreground font-medium">
                         Software Engineer
                       </p>
-                      <div className="flex items-center space-x-3 mt-2">
-                        <a
-                          className="text-muted-foreground hover:text-primary transition-colors"
-                          href="https://github.com/jrusso1020"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <GithubIcon className="h-4 w-4" />
-                        </a>
-                        <a
-                          className="text-muted-foreground hover:text-primary transition-colors"
-                          href="https://www.linkedin.com/in/james-russo-56026897/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <LinkedInIcon className="h-4 w-4" />
-                        </a>
-                      </div>
+                      <SocialLinks />
                     </div>
                   </div>
                 </CardContent>

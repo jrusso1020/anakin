@@ -22,11 +22,12 @@ const StyledLink = ({
 
 interface Props {
   location: Location
-  title: string
+  title?: string
+  wide?: boolean
   children?: any
 }
 
-const Layout = ({ location, title, children }: Props) => {
+const Layout = ({ location, wide, children }: Props) => {
   const rootPath = `${__PATH_PREFIX__}/`
   let header
 
@@ -68,13 +69,27 @@ const Layout = ({ location, title, children }: Props) => {
     <div className="min-h-screen bg-background">
       <Navbar location={location} />
 
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="lg:ml-96 max-w-4xl mx-auto lg:mx-0">
+      <div
+        className={
+          wide
+            ? "px-5 sm:px-8 lg:pl-[23.5rem] lg:pr-[4vw]"
+            : "container mx-auto px-4 lg:px-8"
+        }
+      >
+        <div
+          className={
+            wide
+              ? "max-w-[1240px] pt-24 lg:pt-7"
+              : "lg:ml-96 max-w-4xl mx-auto lg:mx-0"
+          }
+        >
           {/* Main Content */}
           <div>
-            <header className="pt-8 lg:pt-16">{header}</header>
+            {!wide && <header className="pt-8 lg:pt-16">{header}</header>}
 
-            <main className="animate-fade-in-up">{children}</main>
+            <main className="animate-fade-in-up motion-reduce:animate-none">
+              {children}
+            </main>
 
             <footer className="mt-24 py-12 border-t border-border text-center">
               <div className="max-w-md mx-auto space-y-2">

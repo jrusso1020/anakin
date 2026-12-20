@@ -1,7 +1,7 @@
 import React from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { ThemeToggle } from "../theme-toggle"
-import NavLink from "./navLink"
+import NavLinks from "./navLinks"
 
 interface Props {
   location: Location
@@ -12,35 +12,7 @@ const DesktopNavbar = ({ location }: Props) => {
     <Card className="border-border bg-card">
       <CardContent className="p-4">
         <nav>
-          <ul className="space-y-1">
-            <li>
-              <NavLink
-                partiallyActive={
-                  !["/about/"].includes(location.pathname) &&
-                  !location.pathname.includes("tags")
-                }
-                to={"/"}
-              >
-                Blog
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                partiallyActive={location.pathname === "/about/"}
-                to={"/about/"}
-              >
-                About
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                partiallyActive={location.pathname.includes("tags")}
-                to={"/tags/"}
-              >
-                Tags
-              </NavLink>
-            </li>
-          </ul>
+          <NavLinks pathname={location.pathname} />
 
           <div className="mt-4 pt-4 border-t border-border flex justify-center">
             <ThemeToggle />
