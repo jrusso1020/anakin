@@ -5,6 +5,27 @@ function load(url: string) {
   document.head.append(script)
 }
 
+// Give the page priority, but don't wait indefinitely for a slow image or idle time.
+function deferAnalytics(start: () => void) {
+  let started = false
+  function runOnce() {
+    if (started) return
+    started = true
+    window.clearTimeout(deadline)
+    start()
+  }
+
+  const deadline = window.setTimeout(runOnce, 2000)
+  function afterLoad() {
+    if (started) return
+    if (window.requestIdleCallback) window.requestIdleCallback(runOnce)
+    else runOnce()
+  }
+
+  if (document.readyState === "complete") afterLoad()
+  else window.addEventListener("load", afterLoad, { once: true })
+}
+
 // Avoid recording local testing and preview builds in the live site analytics.
 if (
   location.hostname === "boredhacking.com" ||
@@ -23,7 +44,9 @@ if (
       cookie_expires: 0,
       send_page_view: true,
     })
-    load("https://www.googletagmanager.com/gtag/js?id=" + id)
+    deferAnalytics(() =>
+      load("https://www.googletagmanager.com/gtag/js?id=" + id)
+    )
   }
   const thread = document.getElementById("disqus_thread")
   if (thread) {
