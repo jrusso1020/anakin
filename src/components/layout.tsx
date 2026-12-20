@@ -97,11 +97,11 @@ const Layout = ({ pathname, wide, children }: Props) => {
                   Built with{" "}
                   <a
                     className="text-primary hover:text-primary/80 transition-colors font-medium"
-                    href="https://www.gatsbyjs.org"
+                    href="https://astro.build/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Gatsby
+                    Astro
                   </a>
                 </p>
               </div>

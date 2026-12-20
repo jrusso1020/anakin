@@ -1,6 +1,6 @@
 # Bored Hacking
 
-James Russo’s [blog and personal website](https://boredhacking.com). This branch trials Astro and Bun against Gatsby. See the [comparison and release checklist](docs/plans/2026-12-20-astro-bun.md).
+James Russo’s [blog and personal website](https://boredhacking.com). Astro and Bun build the static site. See the [comparison and release checklist](docs/plans/2026-12-20-astro-bun.md).
 
 ## Local development
 
@@ -20,7 +20,7 @@ bun run verify
 bun run serve
 ```
 
-The build writes to `public/` and uses Puppeteer with Chrome for social images. Run verification after building. To compare Gatsby with Astro, build Gatsby at `67dbe550` in another checkout using `pnpm install --frozen-lockfile` and `pnpm build`. From this branch, run `bun run compare /absolute/path/to/gatsby/public`. Use the same browser and fonts for both builds because the comparison checks the generated images byte for byte.
+The build writes to `public/` and uses Puppeteer with Chrome for social images. Run verification after building. To compare Gatsby with Astro, build Gatsby at `67dbe550` in another checkout using `pnpm install --frozen-lockfile` and `pnpm build`. From the Astro checkout, run `bun run compare /absolute/path/to/gatsby/public`. Use the same browser and fonts for both builds because the comparison checks the generated images byte for byte.
 
 ## Releases
 

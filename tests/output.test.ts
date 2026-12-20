@@ -10,6 +10,11 @@ const content = readdirSync("content/blog").filter((slug) =>
   existsSync(join("content/blog", slug, "index.md"))
 )
 
+test("the footer credits the production framework", () => {
+  const $ = load(read("index.html"))
+  expect($('footer a[href="https://astro.build/"]').text().trim()).toBe("Astro")
+})
+
 test("posts have a stable canonical URL, social preview, RSS entry and comment thread", () => {
   const feed = load(read("rss.xml"), { xml: true })
   const links = feed("item guid")

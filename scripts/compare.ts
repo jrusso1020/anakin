@@ -38,6 +38,12 @@ function compare(
 
 function snapshot(root: string, file: string) {
   const $ = load(read(root, file))
+  // Only the framework attribution changed at launch.
+  if (root === baseline)
+    $('footer a[href="https://www.gatsbyjs.org"]').attr(
+      "href",
+      "https://astro.build/"
+    )
   const meta = $("meta[name],meta[property],link[rel=canonical]")
     .toArray()
     .map((el) => [
