@@ -1,7 +1,8 @@
 import React from "react"
 import { useStaticQuery, graphql } from "gatsby"
 import { GatsbyImage } from "gatsby-plugin-image"
-import { LocationIcon, GithubIcon, LinkedInIcon } from "../icons"
+import { LocationIcon } from "../icons"
+import SocialLinks from "./socialLinks"
 import { Avatar } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -66,27 +67,7 @@ const Bio = () => {
               <span>San Francisco, CA</span>
             </div>
 
-            <div className="flex items-center justify-center space-x-4">
-              <a
-                className="flex items-center text-sm text-muted-foreground hover:text-primary transition-all duration-200 hover:-translate-y-0.5 group"
-                rel="noopener noreferrer"
-                href="https://github.com/jrusso1020"
-                target="_blank"
-              >
-                <GithubIcon />
-                <span className="group-hover:text-primary">GitHub</span>
-              </a>
-
-              <a
-                className="flex items-center text-sm text-muted-foreground hover:text-primary transition-all duration-200 hover:-translate-y-0.5 group"
-                href="https://www.linkedin.com/in/james-russo-56026897/"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <LinkedInIcon />
-                <span className="group-hover:text-primary">LinkedIn</span>
-              </a>
-            </div>
+            <SocialLinks />
           </div>
         </div>
       </CardContent>
