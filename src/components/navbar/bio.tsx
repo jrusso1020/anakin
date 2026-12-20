@@ -1,29 +1,10 @@
-import React from "react"
-import { useStaticQuery, graphql } from "gatsby"
-import { GatsbyImage } from "gatsby-plugin-image"
 import { LocationIcon } from "../icons"
 import SocialLinks from "./socialLinks"
 import { Avatar } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
 
 const Bio = () => {
-  const data = useStaticQuery(graphql`
-    query BioQuery {
-      avatar: file(absolutePath: { regex: "/profile-pic.png/" }) {
-        childImageSharp {
-          gatsbyImageData(layout: FIXED, width: 96, height: 96)
-        }
-      }
-      site {
-        siteMetadata {
-          author
-        }
-      }
-    }
-  `)
-
-  const { author } = data.site.siteMetadata
-
+  const author = "James Russo"
   return (
     <Card className="border-border bg-card">
       <CardContent className="p-6">
@@ -31,11 +12,15 @@ const Bio = () => {
           {/* Avatar */}
           <Avatar className="h-24 w-24 ring-2 ring-border transition-all hover:ring-primary/50 overflow-hidden">
             <div className="w-full h-full flex items-center justify-center">
-              <GatsbyImage
-                image={data.avatar.childImageSharp.gatsbyImageData}
-                alt={author}
-                className="w-full h-full"
-                imgStyle={{ objectFit: "cover", objectPosition: "center" }}
+              <img
+                src="/images/profile-pic.png"
+                sizes="96px"
+                srcSet="/images/profile-96.webp 96w, /images/profile-192.webp 192w"
+                loading="lazy"
+                alt="James Russo"
+                width={96}
+                height={96}
+                className="h-full w-full object-cover object-center"
               />
             </div>
           </Avatar>

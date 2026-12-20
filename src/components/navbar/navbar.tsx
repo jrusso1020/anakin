@@ -1,16 +1,14 @@
-import React from "react"
-
 import Sidebar from "./sidebar"
 import MobileNavbar from "./mobileNavbar"
 
 interface Props {
-  location: Location
+  pathname: string
 }
 
-const Navbar = ({ location }: Props) => (
+const Navbar = ({ pathname }: Props) => (
   <div>
-    <Sidebar location={location} />
-    <MobileNavbar location={location} />
+    <Sidebar pathname={pathname} />
+    <MobileNavbar pathname={pathname} />
   </div>
 )
 

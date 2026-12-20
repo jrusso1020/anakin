@@ -1,9 +1,9 @@
+import { siteUrl } from "@/lib/site"
 import React from "react"
-import { useStaticQuery, graphql } from "gatsby"
 
 import { pageUrl } from "src/lib/urls"
 
-interface Props {
+export interface Props {
   description?: string
   keywords?: string[]
   title: string
@@ -22,30 +22,16 @@ const SEO = ({
   twitterCard = "summary",
   children,
 }: Props) => {
-  const { site } = useStaticQuery(graphql`
-    query {
-      site {
-        siteMetadata {
-          title
-          description
-          author
-          siteUrl
-          defaultImage: image
-        }
-      }
-    }
-  `)
-
-  const metaDescription = description || site.siteMetadata.description
-  const defaultTitle = site.siteMetadata?.title
+  const metaDescription =
+    description ||
+    "Blog discussing software engineering, web development, technology, and life "
+  const defaultTitle = "Bored Hacking"
   // Use provided image or fall back to default
-  const ogImage = image || site.siteMetadata.defaultImage
+  const ogImage = image || "/images/boredhacking.jpg"
   const siteImage = ogImage.startsWith("http")
     ? ogImage
-    : `${site.siteMetadata.siteUrl}/${ogImage.startsWith("/") ? ogImage.slice(1) : ogImage}`
-  const canonicalUrl = pathname
-    ? pageUrl(site.siteMetadata.siteUrl, pathname)
-    : undefined
+    : `${siteUrl}/${ogImage.startsWith("/") ? ogImage.slice(1) : ogImage}`
+  const canonicalUrl = pathname ? pageUrl(siteUrl, pathname) : undefined
 
   return (
     <>
@@ -59,7 +45,7 @@ const SEO = ({
       {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
       <meta name="twitter:card" content={twitterCard} />
       <meta name="twitter:image" content={siteImage} />
-      <meta name="twitter:creator" content={site.siteMetadata?.author || ""} />
+      <meta name="twitter:creator" content={"James Russo"} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={metaDescription} />
       {(keywords || []).length > 0 && (

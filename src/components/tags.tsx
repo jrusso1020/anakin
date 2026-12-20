@@ -1,5 +1,4 @@
-import React from "react"
-import { Link } from "gatsby"
+import { tagPath } from "@/lib/tags"
 import { badgeVariants } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
@@ -7,25 +6,19 @@ interface Props {
   tags: string[]
 }
 
-const kebabCase = (str: string) =>
-  str
-    .replace(/([a-z])([A-Z])/g, "$1-$2")
-    .replace(/[\s_]+/g, "-")
-    .toLowerCase()
-
 const TagsComponent = ({ tags }: Props) => (
   <div className="flex flex-wrap gap-2">
     {tags.map((tag, index) => (
-      <Link
+      <a
         key={`tag-${index}`}
-        to={`/tags/${kebabCase(tag)}/`}
+        href={tagPath(tag)}
         className={cn(
           badgeVariants({ variant: "outline" }),
           "transition-colors duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary border-border"
         )}
       >
         {tag}
-      </Link>
+      </a>
     ))}
   </div>
 )

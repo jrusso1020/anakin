@@ -1,0 +1,12 @@
+---
+import Page from "@/layouts/Page.astro"
+import PostPreview from "@/components/postPreview"
+import { posts } from "@/lib/posts"
+import { keywords } from "@/lib/site"
+---
+
+<Page title="All posts" image="/__og-image/home.png" keywords={keywords}>
+  {posts.map((node) => (
+    <PostPreview node={node} />
+  ))}
+</Page>

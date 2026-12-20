@@ -1,78 +1,22 @@
-import React from "react"
-import { Link, graphql } from "gatsby"
-import {
-  GatsbyImage,
-  getImage,
-  type IGatsbyImageData,
-} from "gatsby-plugin-image"
-import { DiscussionEmbed } from "disqus-react"
-
-import Layout from "src/components/layout"
-import SEO from "src/components/seo"
+import type { ReactNode } from "react"
+import type { Post } from "@/lib/posts"
+import ids from "@/lib/disqus-ids.json"
 import H1 from "src/components/H1"
 import Tags from "src/components/tags"
 import BlogDateAndTime from "src/components/blogDateAndTime"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 
-interface MarkdownRemarkI {
-  id: string
-  excerpt: string
-  timeToRead: string
-  html: string
-  fields: {
-    slug: string
-  }
-  frontmatter: {
-    title: string
-    date: string
-    description?: string
-    tags: string[]
-    banner?: {
-      publicURL: string
-      childImageSharp?: {
-        gatsbyImageData: IGatsbyImageData
-      }
-    }
-    bannerAlt?: string
-  }
-}
-interface BlogPostBySlugQuery {
-  site: {
-    siteMetadata: {
-      title: string
-      author: string
-    }
-  }
-  markdownRemark: MarkdownRemarkI
-}
-
 interface Props {
-  location: Location
-  data: BlogPostBySlugQuery
-  pageContext: {
-    previous: any
-    next: any
-    ogImage?: {
-      imagePath: string
-    }
-  }
+  children?: ReactNode
+  post: Post
+  previous?: Post
+  next?: Post
 }
 
-const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
-  const post = data.markdownRemark
-  const siteTitle = data.site.siteMetadata.title
-  const { previous, next } = pageContext
-  const disqusShortname = "boredhacking"
-  const disqusConfig = {
-    identifier: post.id,
-    title: post.frontmatter.title,
-  }
-  const bannerImage = getImage(
-    post.frontmatter.banner?.childImageSharp?.gatsbyImageData ?? null
-  )
-
+export default function BlogPost({ post, previous, next, children }: Props) {
+  const threadIds: Record<string, string> = ids
   return (
-    <Layout location={location} title={siteTitle}>
+    <>
       <article className="animate-fade-in-up">
         {/* Single unified card for header and content */}
         <Card className="mb-12 overflow-hidden">
@@ -93,15 +37,8 @@ const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
             </div>
           </CardHeader>
 
-          {bannerImage && (
-            <div className="border-b border-border bg-muted">
-              <GatsbyImage
-                image={bannerImage}
-                alt={post.frontmatter.bannerAlt || post.frontmatter.title}
-                className="block w-full"
-                imgStyle={{ objectFit: "cover" }}
-              />
-            </div>
+          {post.banner && (
+            <div className="border-b border-border bg-muted">{children}</div>
           )}
 
           {/* Post Content */}
@@ -134,9 +71,9 @@ const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
                     <span className="text-sm text-muted-foreground mb-2">
                       Previous Post
                     </span>
-                    <Link
+                    <a
                       className="group flex items-center space-x-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-accent/50 transition-all duration-200"
-                      to={previous.fields.slug}
+                      href={previous.fields.slug}
                       rel="prev"
                     >
                       <svg
@@ -155,7 +92,7 @@ const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
                       <span className="font-medium text-foreground group-hover:text-primary transition-colors">
                         {previous.frontmatter.title}
                       </span>
-                    </Link>
+                    </a>
                   </div>
                 )}
 
@@ -164,9 +101,9 @@ const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
                     <span className="text-sm text-muted-foreground mb-2 md:text-right">
                       Next Post
                     </span>
-                    <Link
+                    <a
                       className="group flex items-center justify-between space-x-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-accent/50 transition-all duration-200"
-                      to={next.fields.slug}
+                      href={next.fields.slug}
                       rel="next"
                     >
                       <span className="font-medium text-foreground group-hover:text-primary transition-colors">
@@ -185,7 +122,7 @@ const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
                           d="M9 5l7 7-7 7"
                         />
                       </svg>
-                    </Link>
+                    </a>
                   </div>
                 )}
               </div>
@@ -199,82 +136,14 @@ const BlogPostTemplate = ({ data, pageContext, location }: Props) => {
             <h3 className="text-xl font-semibold">Comments</h3>
           </CardHeader>
           <CardContent>
-            <DiscussionEmbed
-              shortname={disqusShortname}
-              config={disqusConfig}
+            <div
+              id="disqus_thread"
+              data-identifier={threadIds[post.slug] ?? post.fields.slug}
+              data-title={post.frontmatter.title}
             />
           </CardContent>
         </Card>
       </article>
-    </Layout>
+    </>
   )
 }
-
-export const Head = ({
-  data: { markdownRemark: post },
-  pageContext,
-}: {
-  data: {
-    markdownRemark: MarkdownRemarkI
-  }
-  pageContext: {
-    ogImage?: {
-      imagePath: string
-    }
-  }
-}) => {
-  const ogImagePath =
-    post.frontmatter.banner?.publicURL || pageContext.ogImage?.imagePath
-
-  return (
-    <SEO
-      title={post.frontmatter.title}
-      description={post.frontmatter.description || post.excerpt}
-      keywords={post.frontmatter.tags}
-      image={ogImagePath}
-      pathname={post.fields.slug}
-      twitterCard={post.frontmatter.banner ? "summary_large_image" : "summary"}
-    />
-  )
-}
-
-export default BlogPostTemplate
-
-export const pageQuery = graphql`
-  query BlogPostBySlug($slug: String!) {
-    site {
-      siteMetadata {
-        title
-        author
-        siteUrl
-      }
-    }
-    markdownRemark(fields: { slug: { eq: $slug } }) {
-      id
-      excerpt(pruneLength: 160)
-      timeToRead
-      html
-      fields {
-        slug
-      }
-      frontmatter {
-        title
-        date(formatString: "MMMM DD, YYYY")
-        description
-        tags
-        bannerAlt
-        banner {
-          publicURL
-          childImageSharp {
-            gatsbyImageData(
-              width: 1200
-              layout: CONSTRAINED
-              quality: 90
-              formats: [AUTO, WEBP, AVIF]
-            )
-          }
-        }
-      }
-    }
-  }
-`

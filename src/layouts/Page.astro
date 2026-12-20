@@ -1,0 +1,56 @@
+---
+import Layout from "@/components/layout"
+import SEO, { type Props as Metadata } from "@/components/seo"
+import "@/styles/globals.css"
+import "typeface-montserrat/index.css"
+import "typeface-merriweather/index.css"
+import "prismjs/themes/prism-tomorrow.css"
+import manifest from "../../static/manifest.webmanifest?raw"
+
+interface Props extends Metadata {
+  wide?: boolean
+}
+const { wide, ...metadata } = Astro.props
+const icons: { src: string; sizes: string }[] = JSON.parse(manifest).icons
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta name="theme-color" content="#663399" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    {icons.map((icon) => (
+      <link rel="apple-touch-icon" sizes={icon.sizes} href={"/" + icon.src} />
+    ))}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Boredhacking's RSS Feed"
+      href="/rss.xml"
+    />
+    <SEO {...metadata} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem("blog-theme") === "dark")
+          document.documentElement.classList.add("dark")
+      } catch {
+        /* Storage is unavailable. Keep the light default. */
+      }
+    </script>
+  </head>
+  <body>
+    <Layout pathname={Astro.url.pathname} wide={wide}>
+      <slot />
+    </Layout>
+    <script>
+      import "../lib/navigation"
+      import "../lib/providers"
+    </script>
+  </body>
+</html>

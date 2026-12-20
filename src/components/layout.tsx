@@ -1,5 +1,4 @@
 import React from "react"
-import { Link } from "gatsby"
 
 import Navbar from "./navbar"
 import H1 from "./H1"
@@ -12,26 +11,24 @@ const StyledLink = ({
   color?: string
   to: string
 }) => (
-  <Link
+  <a
     className="text-foreground hover:underline decoration-primary decoration-2 underline-offset-4 transition-all duration-200 font-bold group"
-    to={to}
+    href={to}
   >
     {children}
-  </Link>
+  </a>
 )
 
 interface Props {
-  location: Location
-  title?: string
+  pathname: string
   wide?: boolean
-  children?: any
+  children: React.ReactNode
 }
 
-const Layout = ({ location, wide, children }: Props) => {
-  const rootPath = `${__PATH_PREFIX__}/`
+const Layout = ({ pathname, wide, children }: Props) => {
   let header
 
-  if (location.pathname === rootPath) {
+  if (pathname === "/") {
     header = (
       <div className="text-center mb-16 mt-16 lg:mt-0">
         <H1 className="text-5xl md:text-6xl font-black mb-4">
@@ -67,7 +64,7 @@ const Layout = ({ location, wide, children }: Props) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar location={location} />
+      <Navbar pathname={pathname} />
 
       <div
         className={
@@ -100,11 +97,11 @@ const Layout = ({ location, wide, children }: Props) => {
                   Built with{" "}
                   <a
                     className="text-primary hover:text-primary/80 transition-colors font-medium"
-                    href="https://www.gatsbyjs.org"
+                    href="https://astro.build/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Gatsby
+                    Astro
                   </a>
                 </p>
               </div>

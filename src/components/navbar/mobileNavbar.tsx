@@ -1,6 +1,3 @@
-import React, { useState, useEffect } from "react"
-import { useStaticQuery, graphql } from "gatsby"
-import { GatsbyImage } from "gatsby-plugin-image"
 import { HamburgerIcon } from "../icons"
 import SocialLinks from "./socialLinks"
 import NavLinks from "./navLinks"
@@ -9,67 +6,17 @@ import { Avatar } from "@/components/ui/avatar"
 import { ThemeToggle } from "../theme-toggle"
 
 interface Props {
-  location: Location
+  pathname: string
 }
 
-const MobileNavbar = ({ location }: Props) => {
-  const [showNav, setShowNav] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
-
-  const data = useStaticQuery(graphql`
-    query MobileBioQuery {
-      avatar: file(absolutePath: { regex: "/profile-pic.png/" }) {
-        childImageSharp {
-          gatsbyImageData(layout: FIXED, width: 64, height: 64)
-        }
-      }
-      site {
-        siteMetadata {
-          author
-        }
-      }
-    }
-  `)
-
-  // Handle scroll detection for theme toggle visibility on mobile
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY
-
-      // Show only when at top (within 50px), hide when scrolled down
-      if (currentScrollY < 50) {
-        setIsScrolled(false)
-      } else {
-        setIsScrolled(true)
-      }
-    }
-
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-
-  // Lock body scroll when navigation is open
-  useEffect(() => {
-    if (showNav) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = "unset"
-    }
-
-    // Cleanup on unmount
-    return () => {
-      document.body.style.overflow = "unset"
-    }
-  }, [showNav])
-
+const MobileNavbar = ({ pathname }: Props) => {
   return (
     <div className="block lg:hidden">
       {/* Mobile Header */}
       <div className="fixed top-4 right-4 z-50 flex items-center space-x-2">
         <Card
-          className={`border-border bg-card transition-all duration-300 ${
-            isScrolled ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
+          data-mobile-theme
+          className="border-border bg-card transition-all duration-300"
         >
           <CardContent className="p-3">
             <ThemeToggle />
@@ -79,10 +26,10 @@ const MobileNavbar = ({ location }: Props) => {
         <Card className="border-border bg-card">
           <CardContent className="p-3">
             <button
-              onClick={() => setShowNav(!showNav)}
+              aria-controls="mobile-menu"
               className="p-2 rounded-lg hover:bg-accent transition-colors"
               aria-label="Toggle navigation"
-              aria-expanded={showNav}
+              aria-expanded="false"
             >
               <HamburgerIcon className="h-6 w-6" />
             </button>
@@ -91,62 +38,60 @@ const MobileNavbar = ({ location }: Props) => {
       </div>
 
       {/* Mobile Navigation Overlay */}
-      {showNav && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-background/80 backdrop-blur-xs z-40 animate-fade-in-up-fast"
-            onClick={() => setShowNav(false)}
-            onKeyDown={(e) => e.key === "Escape" && setShowNav(false)}
-            role="button"
-            tabIndex={0}
-            aria-label="Close navigation"
-          />
+      <div hidden id="mobile-menu">
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-background/80 backdrop-blur-xs z-40 animate-fade-in-up-fast"
+          data-backdrop
+          role="button"
+          tabIndex={0}
+          aria-label="Close navigation"
+        />
 
-          {/* Navigation Panel */}
-          <div className="fixed inset-x-4 top-28 bottom-4 z-50 animate-fade-in-up overflow-y-auto">
-            <div className="space-y-4">
-              {/* Navigation Links */}
-              <Card className="border-border bg-card">
-                <CardContent className="p-4">
-                  <nav>
-                    <NavLinks
-                      pathname={location.pathname}
-                      onNavigate={() => setShowNav(false)}
+        {/* Navigation Panel */}
+        <div className="fixed inset-x-4 top-28 bottom-4 z-50 animate-fade-in-up overflow-y-auto">
+          <div className="space-y-4">
+            {/* Navigation Links */}
+            <Card className="border-border bg-card">
+              <CardContent className="p-4">
+                <nav>
+                  <NavLinks pathname={pathname} />
+                </nav>
+              </CardContent>
+            </Card>
+
+            {/* Compact Bio */}
+            <Card className="border-border bg-card">
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-4">
+                  <Avatar className="h-16 w-16 ring-2 ring-border shrink-0">
+                    <img
+                      src="/images/profile-pic.png"
+                      sizes="64px"
+                      srcSet="/images/profile-64.webp 64w, /images/profile-128.webp 128w"
+                      loading="lazy"
+                      alt="James Russo"
+                      width={64}
+                      height={64}
+                      className="h-full w-full object-cover object-center"
                     />
-                  </nav>
-                </CardContent>
-              </Card>
+                  </Avatar>
 
-              {/* Compact Bio */}
-              <Card className="border-border bg-card">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <Avatar className="h-16 w-16 ring-2 ring-border shrink-0">
-                      <GatsbyImage
-                        image={data.avatar.childImageSharp.gatsbyImageData}
-                        alt={data.site.siteMetadata.author}
-                        className="rounded-full object-cover object-center"
-                        imgStyle={{ objectPosition: "center center" }}
-                      />
-                    </Avatar>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-lg font-semibold text-foreground truncate">
-                        {data.site.siteMetadata.author}
-                      </h3>
-                      <p className="text-sm text-muted-foreground font-medium">
-                        Software Engineer
-                      </p>
-                      <SocialLinks />
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-semibold text-foreground truncate">
+                      James Russo
+                    </h3>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      Software Engineer
+                    </p>
+                    <SocialLinks />
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
-        </>
-      )}
+        </div>
+      </div>
     </div>
   )
 }

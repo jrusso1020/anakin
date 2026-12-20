@@ -14,13 +14,14 @@ const script = fileURLToPath(
 function runDeploy(t, { incomplete = false, fail = false } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "blog-deploy-"))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  for (const path of ["projects", "page-data"]) {
+  for (const path of ["projects", "__og-image"]) {
     mkdirSync(join(cwd, "public", path), { recursive: true })
   }
   for (const path of [
     "projects/index.html",
-    "page-data/app-data.json",
+    "__og-image/home.png",
     "sw.js",
+    "rss.xml",
   ]) {
     writeFileSync(join(cwd, "public", path), "data")
   }
@@ -58,7 +59,7 @@ function includes(args, path) {
   return included
 }
 
-test("deploy keeps old bundles and publishes data before HTML and the worker", (t) => {
+test("deploy keeps old bundles and publishes stable assets before HTML and the worker", (t) => {
   const { status, calls } = runDeploy(t)
   assert.equal(status, 0)
   const [assets, data, html, worker, cleanup] = calls
@@ -74,6 +75,8 @@ test("deploy keeps old bundles and publishes data before HTML and the worker", (
     "app-1234567890abcdef1234.js",
     "styles.1234567890abcdef1234.css",
     "static/a/photo.png",
+    "_astro/projects.CUpHwUOw.js",
+    "_astro/globals.CJCJ06Ds.css",
   ]) {
     assert.equal(includes(assets, path), true)
     assert.equal(includes(cleanup, path), false)
@@ -82,8 +85,7 @@ test("deploy keeps old bundles and publishes data before HTML and the worker", (
   for (const path of [
     "index.html",
     "projects/index.html",
-    "page-data/app-data.json",
-    "page-data/index/page-data.json",
+    "__og-image/home.png",
     "sw.js",
     "rss.xml",
     "media/projects/earbrief-film.mp4",
@@ -96,6 +98,26 @@ test("deploy keeps old bundles and publishes data before HTML and the worker", (
     assert.equal(includes(html, path), path.endsWith(".html"))
   }
   assert.equal(worker[2], "public/sw.js")
+})
+
+test("cleanup preserves Gatsby data for readers with old tabs", (t) => {
+  const { calls } = runDeploy(t)
+  const cleanup = calls.at(-1)
+  for (const path of [
+    "page-data/app-data.json",
+    "page-data/index/page-data.json",
+    "page-data/sq/d/123.json",
+    "_gatsby/slices/_gatsby-scripts-1.html",
+    "~partytown/partytown.js",
+    "chunk-map.json",
+    "webpack.stats.json",
+    "app-1234567890abcdef1234.js.map",
+    "framework-1234567890abcdef1234.js.LICENSE.txt",
+  ]) {
+    assert.equal(includes(cleanup, path), false, path)
+  }
+  assert.equal(includes(cleanup, "removed-post/index.html"), true)
+  assert.equal(includes(cleanup, "media/removed.mp4"), true)
 })
 
 test("partial builds and failed uploads cannot publish new HTML", (t) => {

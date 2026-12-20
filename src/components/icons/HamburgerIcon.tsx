@@ -1,5 +1,5 @@
 import React from "react"
-import { IconProps } from "./types"
+import type { IconProps } from "./types"
 
 export const HamburgerIcon: React.FC<IconProps> = ({
   className = "h-5 relative top-0 mr-2",

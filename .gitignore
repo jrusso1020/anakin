@@ -53,10 +53,13 @@ typings/
 # dotenv environment variables file
 .env
 
-# gatsby files
+# Generated build output
 .cache/
 public
 
 # Mac files
 .DS_Store
 *.icloud
+
+# Astro build cache
+.astro/
