@@ -6,26 +6,24 @@ commands:
       - run:
           name: Install pnpm
           command: |
-            export PNPM_HOME="$HOME/.local/share/pnpm"
-            curl -fsSL https://get.pnpm.io/install.sh -o /tmp/install-pnpm.sh
-            env PNPM_VERSION=11.22.0 PNPM_HOME="$PNPM_HOME" SHELL=/bin/bash sh /tmp/install-pnpm.sh
-            echo 'export PNPM_HOME="$HOME/.local/share/pnpm"' >> "$BASH_ENV"
-            echo 'export PATH="$PNPM_HOME/bin:$PNPM_HOME:$PATH"' >> "$BASH_ENV"
-            export PATH="$PNPM_HOME/bin:$PNPM_HOME:$PATH"
+            mkdir -p "$HOME/.local/bin"
+            corepack enable --install-directory "$HOME/.local/bin" pnpm
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+            export PATH="$HOME/.local/bin:$PATH"
             pnpm --version
 jobs:
   dependencies:
     docker:
-      - image: cimg/node:22.13.1-browsers
+      - image: cimg/node:24.24.0-browsers
     working_directory: ~/anakin
     steps:
       - checkout
       - install_pnpm
       - restore_cache:
           keys:
-            - pnpm-packages-v1-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-            - pnpm-packages-v1-{{ .Branch }}
-            - pnpm-packages-v1
+            - pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-packages-v2-{{ .Branch }}
+            - pnpm-packages-v2
       - run:
           name: Install Puppeteer Dependencies
           command: |
@@ -37,7 +35,7 @@ jobs:
             pnpm install --frozen-lockfile
       - save_cache:
           name: Save pnpm Package Cache
-          key: pnpm-packages-v1-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
           paths:
             - ~/.local/share/pnpm/store
       - save_cache:
@@ -46,49 +44,49 @@ jobs:
             - ~/anakin
   format:
     docker:
-      - image: cimg/node:22.13.1
+      - image: cimg/node:24.24.0
     working_directory: ~/anakin
     steps:
-      - install_pnpm
       - restore_cache:
           key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
+      - install_pnpm
       - restore_cache:
-          key: pnpm-packages-v1-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Format
           command: |
             pnpm format:check
   lint:
     docker:
-      - image: cimg/node:22.13.1
+      - image: cimg/node:24.24.0
     working_directory: ~/anakin
     steps:
-      - install_pnpm
       - restore_cache:
           key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
+      - install_pnpm
       - restore_cache:
-          key: pnpm-packages-v1-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Lint
           command: |
             pnpm lint:check
   type-check:
     docker:
-      - image: cimg/node:22.13.1
+      - image: cimg/node:24.24.0
     working_directory: ~/anakin
     steps:
-      - install_pnpm
       - restore_cache:
           key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
+      - install_pnpm
       - restore_cache:
-          key: pnpm-packages-v1-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Type Check
           command: |
             pnpm type-check
   build:
     docker:
-      - image: cimg/node:22.13.1-browsers
+      - image: cimg/node:24.24.0-browsers
     working_directory: ~/anakin
     resource_class: large
     steps:
@@ -96,9 +94,9 @@ jobs:
       - install_pnpm
       - restore_cache:
           keys:
-            - pnpm-packages-v1-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-            - pnpm-packages-v1-{{ .Branch }}
-            - pnpm-packages-v1
+            - pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-packages-v2-{{ .Branch }}
+            - pnpm-packages-v2
       - run:
           name: Install Puppeteer Dependencies
           command: |
