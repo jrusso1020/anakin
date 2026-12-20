@@ -10,7 +10,7 @@ export default function About() {
         prose-p:text-muted-foreground prose-p:leading-relaxed
         prose-a:text-primary prose-a:font-semibold prose-a:underline
         prose-a:decoration-primary/60 prose-a:underline-offset-3
-        prose-a:hover:decoration-primary prose-a:hover:text-primary/80
+        prose-a:hover:decoration-primary
         prose-strong:text-foreground prose-strong:font-semibold
         prose-ul:text-muted-foreground prose-li:text-muted-foreground"
       >

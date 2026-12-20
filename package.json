@@ -7,6 +7,8 @@
   "dependencies": {
     "@astrojs/react": "7.1.10",
     "@astrojs/rss": "^4.0.20",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@radix-ui/react-avatar": "^1.3.5",
     "@radix-ui/react-separator": "^1.2.4",
     "@radix-ui/react-slot": "^1.5.4",
@@ -15,7 +17,7 @@
     "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "html-entities": "^2.6.0",
+    "html-entities": "^2.6.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "lodash-es": "^4.18.1",
@@ -29,12 +31,10 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "retext": "^9.0.0",
-    "retext-smartypants": "4.0.0",
+    "retext-smartypants": "6.2.0",
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
-    "typeface-merriweather": "^1.1.13",
-    "typeface-montserrat": "^1.1.13",
     "underscore.string": "^3.3.6",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
@@ -53,7 +53,7 @@
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "postcss": "^8.5.35",
-    "puppeteer": "25.19.0",
+    "puppeteer": "26.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0"
   },
@@ -67,8 +67,8 @@
   "scripts": {
     "build": "bun --bun astro build && bun scripts/social-images.ts",
     "develop": "bun run dev",
-    "format": "oxfmt \"src/**/*.{ts,tsx,mjs,astro}\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"content/blog/**/index.md\"",
-    "format:check": "oxfmt --check \"src/**/*.{ts,tsx,mjs,astro}\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"content/blog/**/index.md\"",
+    "format": "oxfmt \"src/**/*.{ts,tsx,mjs,astro}\" \"scripts/**/*.{ts,mjs}\" \"tests/**/*.ts\" \"content/blog/**/index.md\"",
+    "format:check": "oxfmt --check \"src/**/*.{ts,tsx,mjs,astro}\" \"scripts/**/*.{ts,mjs}\" \"tests/**/*.ts\" \"content/blog/**/index.md\"",
     "start": "bun run dev",
     "serve": "bun --bun astro preview",
     "test": "bun test src/lib",
@@ -78,7 +78,8 @@
     "prepare": "husky",
     "dev": "bun --bun astro dev",
     "compare": "bun scripts/compare.ts",
-    "verify": "bun test tests"
+    "verify": "bun test tests",
+    "check:live": "node scripts/check-live.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [

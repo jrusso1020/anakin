@@ -48,7 +48,7 @@ export default function BlogPost({ post, previous, next, children }: Props) {
                 prose-headings:text-foreground
                 prose-p:text-muted-foreground prose-p:leading-relaxed
                 prose-a:text-primary prose-a:font-medium prose-a:no-underline
-                prose-a:hover:text-primary/80
+                prose-a:hover:underline
                 prose-strong:text-foreground prose-strong:font-semibold
                 prose-code:bg-muted prose-code:px-2 prose-code:py-1 prose-code:rounded-md prose-code:text-sm
                 prose-pre:bg-muted prose-pre:border prose-pre:border-border
@@ -133,7 +133,7 @@ export default function BlogPost({ post, previous, next, children }: Props) {
         {/* Comments */}
         <Card>
           <CardHeader>
-            <h3 className="text-xl font-semibold">Comments</h3>
+            <h2 className="text-xl font-semibold">Comments</h2>
           </CardHeader>
           <CardContent>
             <div

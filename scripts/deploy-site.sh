@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Refuse to publish a partial or missing build.
-for file in index.html projects/index.html rss.xml __og-image/home.png sw.js; do
+for file in index.html projects/index.html 404.html sitemap.xml rss.xml __og-image/projects.png __og-image/home.png sw.js; do
   [[ -s "public/$file" ]] || { echo "Missing public/$file" >&2; exit 1; }
 done
 

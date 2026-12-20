@@ -63,6 +63,7 @@ jobs:
           paths:
             - public
             - scripts/deploy-site.sh
+            - scripts/check-live.mjs
   deploy:
     docker:
       - image: cimg/aws:2026.07.1
@@ -83,6 +84,14 @@ jobs:
               --content-type text/html \
               --cache-control public,max-age=3600 \
               --acl public-read
+  check-live:
+    executor: site
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Verify deployed pages, assets and errors through CloudFront
+          command: node scripts/check-live.mjs
 workflows:
   version: 2.1
   build_and_deploy:
@@ -104,6 +113,13 @@ workflows:
             - format
             - lint
             - type-check
+          filters:
+            branches:
+              only:
+                - main
+      - check-live:
+          requires:
+            - deploy
           filters:
             branches:
               only:

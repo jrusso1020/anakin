@@ -78,9 +78,9 @@ const MobileNavbar = ({ pathname }: Props) => {
                   </Avatar>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-semibold text-foreground truncate">
+                    <p className="text-lg font-semibold text-foreground truncate">
                       James Russo
-                    </h3>
+                    </p>
                     <p className="text-sm text-muted-foreground font-medium">
                       Software Engineer
                     </p>

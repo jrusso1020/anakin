@@ -7,8 +7,8 @@ export const colors = {
     background: "#fafafa", // --background: 0 0% 98%
     foreground: "#1a1a1a", // --foreground: 0 0% 10%
     card: "#ffffff", // --card: 0 0% 100%
-    primary: "#14b8a6", // --primary: 173 80% 40% (teal-600)
-    muted: "#737373", // --muted-foreground: 0 0% 45%
+    primary: "#0d7367", // --primary: 173 80% 25%
+    muted: "#6b6b6b", // --muted-foreground: 0 0% 42%
     border: "#e5e5e5", // --border: 0 0% 90%
   },
   dark: {

@@ -1,8 +1,19 @@
 version: 2
 updates:
-- package-ecosystem: bun
-  directory: "/"
-  schedule:
-    interval: daily
-    time: "10:00"
-  open-pull-requests-limit: 10
+  - package-ecosystem: bun
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+    groups:
+      routine:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Follow the Node major used by CI and .tool-versions.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Remove once @astrojs/check accepts TypeScript 7.
+      - dependency-name: typescript
+        versions: ["7.x"]

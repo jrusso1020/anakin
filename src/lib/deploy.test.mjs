@@ -19,6 +19,9 @@ function runDeploy(t, { incomplete = false, fail = false } = {}) {
   }
   for (const path of [
     "projects/index.html",
+    "404.html",
+    "sitemap.xml",
+    "__og-image/projects.png",
     "__og-image/home.png",
     "sw.js",
     "rss.xml",
@@ -85,6 +88,9 @@ test("deploy keeps old bundles and publishes stable assets before HTML and the w
   for (const path of [
     "index.html",
     "projects/index.html",
+    "404.html",
+    "sitemap.xml",
+    "__og-image/projects.png",
     "__og-image/home.png",
     "sw.js",
     "rss.xml",
