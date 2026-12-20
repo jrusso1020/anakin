@@ -238,14 +238,7 @@ const config: GatsbyConfig = {
         ],
       },
     },
-    {
-      resolve: "gatsby-plugin-offline",
-      options: {
-        workboxConfig: {
-          globPatterns: ["**/profile-pic*"],
-        },
-      },
-    },
+    "gatsby-plugin-remove-serviceworker",
     "gatsby-plugin-slug",
     "gatsby-plugin-typescript",
   ],

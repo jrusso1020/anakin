@@ -1,7 +1,5 @@
 ---
 version: 2.1
-orbs:
-  aws-s3: circleci/aws-s3@4.1.0
 commands:
   install_pnpm:
     steps:
@@ -111,6 +109,9 @@ jobs:
           command: |
             pnpm install --frozen-lockfile
       - run:
+          name: Test
+          command: pnpm test
+      - run:
           name: Build
           command: |
             pnpm build
@@ -125,24 +126,9 @@ jobs:
     steps:
       - attach_workspace:
           at: .
-      - aws-s3/sync:
-          from: public
-          to: "s3://boredhacking.com"
-          arguments: >-
-            --delete
-            --acl public-read
-            --cache-control public,max-age=0,must-revalidate
-      - aws-s3/copy:
-          from: public
-          to: "s3://boredhacking.com"
-          arguments: >-
-            --recursive
-            --exclude "*"
-            --include "*.js"
-            --include "*.css"
-            --include "static/*"
-            --acl public-read
-            --cache-control public,max-age=31536000,immutable
+      - run:
+          name: Publish assets before pages
+          command: bash scripts/deploy-site.sh
       - run:
           name: Configure permanent redirects
           command: |
