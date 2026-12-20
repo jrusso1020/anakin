@@ -55,7 +55,7 @@
     "postcss": "^8.5.35",
     "puppeteer": "25.19.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.0"
+    "typescript": "^7.0.2"
   },
   "homepage": "https://boredhacking.com",
   "keywords": [
