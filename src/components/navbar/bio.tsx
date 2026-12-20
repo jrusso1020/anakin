@@ -27,7 +27,7 @@ const Bio = () => {
 
           {/* Bio Info */}
           <div className="space-y-2">
-            <h3 className="text-xl font-semibold text-foreground">{author}</h3>
+            <p className="text-xl font-semibold text-foreground">{author}</p>
             <p className="text-base font-medium text-muted-foreground">
               Engineering Lead at HeyGen
             </p>

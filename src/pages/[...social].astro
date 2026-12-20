@@ -7,6 +7,10 @@ import "@/styles/globals.css"
 export function getStaticPaths() {
   return [
     { params: { social: "__og-image/home" }, props: { post: null } },
+    {
+      params: { social: "__og-image/projects" },
+      props: { post: null, projects: true },
+    },
     ...posts.map((post) => ({
       params: { social: "__og-image/" + post.slug },
       props: { post },
@@ -15,8 +19,9 @@ export function getStaticPaths() {
 }
 interface Props {
   post: Post | null
+  projects?: boolean
 }
-const { post } = Astro.props
+const { post, projects } = Astro.props
 ---
 
 <!doctype html>
@@ -29,6 +34,15 @@ const { post } = Astro.props
     {post ? (
       <Article
         pageContext={{ ...post.frontmatter, timeToRead: post.timeToRead }}
+      />
+    ) : projects ? (
+      <Article
+        pageContext={{
+          title: "Project notes",
+          description:
+            "HyperFrames at HeyGen, EarBrief, and other things I’ve built along the way.",
+          tags: ["Open source", "Side projects", "Demos"],
+        }}
       />
     ) : (
       <Home pageContext={{}} />

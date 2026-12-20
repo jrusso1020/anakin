@@ -2,9 +2,7 @@
 import Layout from "@/components/layout"
 import SEO, { type Props as Metadata } from "@/components/seo"
 import "@/styles/globals.css"
-import "typeface-montserrat/index.css"
-import "typeface-merriweather/index.css"
-import "prismjs/themes/prism-tomorrow.css"
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import manifest from "../../static/manifest.webmanifest?raw"
 
 interface Props extends Metadata {
@@ -23,6 +21,13 @@ const icons: { src: string; sizes: string }[] = JSON.parse(manifest).icons
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
     <meta name="theme-color" content="#663399" />
+    <link
+      rel="preload"
+      as="font"
+      href={inter}
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" />
     {icons.map((icon) => (
@@ -34,7 +39,7 @@ const icons: { src: string; sizes: string }[] = JSON.parse(manifest).icons
       title="Boredhacking's RSS Feed"
       href="/rss.xml"
     />
-    <SEO {...metadata} />
+    <SEO {...metadata} pathname={Astro.url.pathname} />
     <script is:inline>
       try {
         if (localStorage.getItem("blog-theme") === "dark")

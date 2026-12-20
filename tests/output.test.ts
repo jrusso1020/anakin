@@ -74,3 +74,87 @@ test("navigation, media, styles, responsive variants and islands resolve in the 
   )
   expect(read("sw.js")).toContain("registration.unregister")
 })
+
+test("the sitemap lists every canonical page once and excludes previews and errors", () => {
+  const feed = load(read("sitemap.xml"), { xml: true })
+  const urls = feed("urlset > url > loc")
+    .toArray()
+    .map((el) => feed(el).text())
+  const pages = []
+  for (const file of readdirSync("public", {
+    recursive: true,
+    encoding: "utf8",
+  })) {
+    if (!file.endsWith(".html")) continue
+    const $ = load(read(file))
+    if ($('meta[name="robots"][content="noindex"]').length) continue
+    const path = "/" + file.replace(/index\.html$/, "")
+    const url = "https://boredhacking.com" + path
+    expect($('link[rel="canonical"]').attr("href")).toBe(url)
+    pages.push(url)
+  }
+  expect(urls.sort()).toEqual(pages.sort())
+  expect(read("robots.txt")).toContain(
+    "Sitemap: https://boredhacking.com/sitemap.xml"
+  )
+  expect(read("404.html")).toContain('name="robots" content="noindex"')
+})
+
+test("readers and crawlers see the same articles, author and projects", () => {
+  const schema = (file: string) => {
+    const $ = load(read(file))
+    const data = JSON.parse($('script[type="application/ld+json"]').text())
+    expect(data.url).toBe($('link[rel="canonical"]').attr("href"))
+    expect(data.image).toBe($('meta[property="og:image"]').attr("content"))
+    return data
+  }
+  const person = schema("about/index.html").mainEntity
+  expect(person["@type"]).toBe("Person")
+  expect(person.name).toBe("James Russo")
+  expect(schema("index.html").author).toEqual(person)
+  for (const slug of content) {
+    const file = slug + "/index.html"
+    const article = schema(file)
+    expect(article["@type"]).toBe("BlogPosting")
+    expect(article.author).toEqual(person)
+    const post = load(read(file))
+    expect(post("article h1")).toHaveLength(1)
+    expect(article.headline).toBe(post("article h1").text())
+    let previous = 0
+    for (const heading of post("article :header").toArray()) {
+      const level = Number(heading.tagName.slice(1))
+      expect(level).toBeLessThanOrEqual(previous + 1)
+      previous = level
+    }
+    expect(Number.isFinite(Date.parse(article.datePublished))).toBe(true)
+  }
+  const projects = schema("projects/index.html")
+  const $ = load(read("projects/index.html"))
+  expect(projects.image).toBe(
+    "https://boredhacking.com/__og-image/projects.png"
+  )
+  expect($('meta[name="twitter:card"]').attr("content")).toBe(
+    "summary_large_image"
+  )
+  const items = projects.mainEntity.itemListElement
+  expect(items.length).toBeGreaterThan(1)
+  for (const item of items) {
+    expect($("main").text()).toContain(item.name)
+    expect(item.url).toMatch(/^https:\/\//)
+  }
+  const png = readFileSync("public/__og-image/projects.png")
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+})
+
+test("shared CSS and preload use local font assets", () => {
+  const $ = load(read("index.html"))
+  const preload = $('link[rel="preload"][as="font"]').attr("href")
+  expect(preload).toMatch(/^\/_astro\/inter-.*\.woff2$/)
+  const css = $('link[rel="stylesheet"]')
+    .toArray()
+    .map((el) => read($(el).attr("href")!))
+    .join("")
+  expect(css).toContain(preload!)
+  expect(css).toContain("jetbrains-mono")
+  expect(css).not.toMatch(/fonts\.googleapis|Merriweather|Montserrat/i)
+})

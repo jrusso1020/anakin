@@ -8,7 +8,7 @@ export const keywords = [
   "james",
   "russo",
   "blog",
-  "gatsby",
+  "astro",
   "javascript",
   "react",
 ]

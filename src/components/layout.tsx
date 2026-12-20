@@ -34,7 +34,7 @@ const Layout = ({ pathname, wide, children }: Props) => {
         <H1 className="text-5xl md:text-6xl font-black mb-4">
           <StyledLink to={"/"}>
             <span className="font-sans">Bored</span>{" "}
-            <span className="font-mono text-primary group-hover:text-primary/80">
+            <span className="font-mono text-primary group-hover:underline">
               &lt;Hacking/&gt;
             </span>
           </StyledLink>
@@ -50,14 +50,14 @@ const Layout = ({ pathname, wide, children }: Props) => {
   } else {
     header = (
       <div className="mb-12">
-        <h3 className="text-2xl font-bold">
+        <p className="text-2xl font-bold">
           <StyledLink to={"/"}>
             <span className="font-sans">Bored</span>{" "}
-            <span className="font-mono text-primary group-hover:text-primary/80">
+            <span className="font-mono text-primary group-hover:underline">
               &lt;Hacking/&gt;
             </span>
           </StyledLink>
-        </h3>
+        </p>
       </div>
     )
   }
@@ -96,7 +96,7 @@ const Layout = ({ pathname, wide, children }: Props) => {
                 <p className="text-muted-foreground text-sm">
                   Built with{" "}
                   <a
-                    className="text-primary hover:text-primary/80 transition-colors font-medium"
+                    className="text-primary hover:underline transition-colors font-medium"
                     href="https://astro.build/"
                     target="_blank"
                     rel="noopener noreferrer"

@@ -47,9 +47,9 @@ const PostPreview = ({ node }: Props) => {
           <div className="flex items-center pt-4">
             <a
               href={node.fields.slug}
-              className="inline-flex items-center text-primary hover:text-primary/80 font-medium transition-all duration-200 hover:translate-x-1 group"
+              className="inline-flex items-center text-primary hover:underline font-medium transition-all duration-200 hover:translate-x-1 group"
             >
-              Read more
+              Read more<span className="sr-only"> about {title}</span>
               <svg
                 className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1"
                 fill="none"

@@ -75,8 +75,32 @@ const format = new Intl.DateTimeFormat("en-US", {
 // Preserve Prism classes, responsive widths and links from the original blog.
 // Only repository Markdown is trusted to include HTML such as the inline video.
 const typography = retext().use(smartypants)
-function article(slug: string, excerpt: string[]) {
+// The layout provides the article h1. Some older posts repeat that title
+// or start at h3. Preserve the nested sections without skipping levels.
+function normalizeHeadings(tree: Root, title: string) {
+  const first = tree.children[0]
+  if (
+    first?.type === "heading" &&
+    first.depth === 1 &&
+    first.children.length === 1 &&
+    first.children[0].type === "text" &&
+    first.children[0].value.toLowerCase() === title.toLowerCase()
+  ) {
+    tree.children.shift()
+  }
+  const levels: number[] = []
+  visit(tree, "heading", (heading) => {
+    while (levels.length && levels[levels.length - 1] >= heading.depth)
+      levels.pop()
+    levels.push(heading.depth)
+    const depths = [2, 3, 4, 5, 6] as const
+    heading.depth = depths[levels.length - 1] ?? 6
+  })
+}
+
+function article(slug: string, excerpt: string[], title: string) {
   return () => (tree: Root) => {
+    normalizeHeadings(tree, title)
     visit(tree, (node) => {
       if (node.type === "text")
         node.value = String(typography.processSync(node.value))
@@ -139,7 +163,7 @@ function parsePost(path: string, source: string) {
     unified()
       .use(remarkParse)
       .use(gfm)
-      .use(article(slug, excerpt))
+      .use(article(slug, excerpt, data.title))
       .use(rehype, { allowDangerousHtml: true })
       .use(stringify, { allowDangerousHtml: true })
       .processSync(source.slice(parts[0].length))

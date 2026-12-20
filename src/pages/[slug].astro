@@ -1,6 +1,7 @@
 ---
 import { Picture } from "astro:assets"
 import Page from "@/layouts/Page.astro"
+import "prismjs/themes/prism-tomorrow.css"
 import BlogPost from "@/templates/blog-post"
 import { posts, articleHtml } from "@/lib/posts"
 
@@ -17,7 +18,7 @@ const post = { ...Astro.props.post, html: await articleHtml(Astro.props.post) }
   title={post.frontmatter.title}
   description={post.frontmatter.description}
   keywords={post.frontmatter.tags}
-  pathname={post.fields.slug}
+  published={post.published.toISOString()}
   image={post.banner || `/__og-image/${post.slug}.png`}
   twitterCard={post.banner ? "summary_large_image" : "summary"}
 >
