@@ -100,6 +100,26 @@ test("deploy keeps old bundles and publishes stable assets before HTML and the w
   assert.equal(worker[2], "public/sw.js")
 })
 
+test("cleanup preserves Gatsby data for readers with old tabs", (t) => {
+  const { calls } = runDeploy(t)
+  const cleanup = calls.at(-1)
+  for (const path of [
+    "page-data/app-data.json",
+    "page-data/index/page-data.json",
+    "page-data/sq/d/123.json",
+    "_gatsby/slices/_gatsby-scripts-1.html",
+    "~partytown/partytown.js",
+    "chunk-map.json",
+    "webpack.stats.json",
+    "app-1234567890abcdef1234.js.map",
+    "framework-1234567890abcdef1234.js.LICENSE.txt",
+  ]) {
+    assert.equal(includes(cleanup, path), false, path)
+  }
+  assert.equal(includes(cleanup, "removed-post/index.html"), true)
+  assert.equal(includes(cleanup, "media/removed.mp4"), true)
+})
+
 test("partial builds and failed uploads cannot publish new HTML", (t) => {
   const partial = runDeploy(t, { incomplete: true })
   assert.notEqual(partial.status, 0)

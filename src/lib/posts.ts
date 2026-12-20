@@ -2,8 +2,8 @@ import { getImage } from "astro:assets"
 import type { ImageMetadata } from "astro"
 import { parse } from "yaml"
 import { z } from "astro/zod"
-import { encode, decode } from "html-entities"
-import { words } from "lodash-es"
+import { encode } from "html-entities"
+import { readingTime } from "./reading-time"
 import { unified } from "unified"
 import remarkParse from "remark-parse"
 import gfm from "remark-gfm"
@@ -144,12 +144,6 @@ function parsePost(path: string, source: string) {
       .use(stringify, { allowDangerousHtml: true })
       .processSync(source.slice(parts[0].length))
   )
-  const encodedText = html.replace(/<[^>]+>/g, "").trim()
-  // The original 265 wpm estimate counted escaped HTML entities too.
-  const text = decode(encodedText)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
   const bannerPath = data.banner
     ? slug + "/" + data.banner.replace(/^\.\//, "")
     : ""
@@ -166,7 +160,7 @@ function parsePost(path: string, source: string) {
     fields: { slug: "/" + slug + "/" },
     frontmatter: { ...data, date: format.format(data.date) },
     excerpt: prune(excerpt.join("").trim(), 140, "…"),
-    timeToRead: String(Math.max(1, Math.round(words(text).length / 265))),
+    timeToRead: readingTime(html),
   }
 }
 export type Post = ReturnType<typeof parsePost>

@@ -28,5 +28,11 @@ aws s3 cp public/ "$bucket" --recursive "${common[@]}" "${revalidate[@]}" \
   --exclude '*' --include '*.html'
 aws s3 cp public/sw.js "${bucket}sw.js" "${common[@]}" "${revalidate[@]}"
 
-# Preserve the existing cleanup of removed pages, excluding versioned assets.
+# Open Gatsby tabs still fetch page data after navigation. Retain the old
+# runtime files without re-uploading them or changing their cache headers.
+legacy=('page-data/*' '_gatsby/*' '~partytown/*' 'chunk-map.json' 'webpack.stats.json'
+  '*-????????????????????.js.map' '*-????????????????????.js.LICENSE.txt')
+for pattern in "${legacy[@]}"; do
+  exclude+=(--exclude "$pattern")
+done
 aws s3 sync public/ "$bucket" --delete "${common[@]}" "${revalidate[@]}" "${exclude[@]}"
