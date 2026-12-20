@@ -26,13 +26,17 @@ export function ThemeProvider({
   storageKey = "blog-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Handle SSR
-    if (typeof window === "undefined") return defaultTheme
+  const [theme, setTheme] = useState<Theme>(defaultTheme)
 
-    const stored = localStorage.getItem(storageKey) as Theme
-    return stored || defaultTheme
-  })
+  // Match the server HTML until hydration. Storage may be blocked or full.
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(storageKey)
+      if (stored === "light" || stored === "dark") setTheme(stored)
+    } catch {
+      // Keep the default in browsers that block access to site data.
+    }
+  }, [storageKey])
 
   useEffect(() => {
     const root = window.document.documentElement
@@ -41,15 +45,15 @@ export function ThemeProvider({
     root.classList.add(theme)
   }, [theme])
 
-  useEffect(() => {
-    localStorage.setItem(storageKey, theme)
-  }, [theme, storageKey])
-
   const value = {
     theme,
-    setTheme: (theme: Theme) => {
-      localStorage?.setItem(storageKey, theme)
-      setTheme(theme)
+    setTheme: (next: Theme) => {
+      setTheme(next)
+      try {
+        window.localStorage.setItem(storageKey, next)
+      } catch {
+        // The current tab can still switch themes without persistence.
+      }
     },
   }
 

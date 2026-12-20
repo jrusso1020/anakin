@@ -12,7 +12,3 @@ export const wrapRootElement = ({ element }) => (
     {element}
   </ThemeProvider>
 )
-
-export const onServiceWorkerUpdateReady = () => {
-  window.location.reload()
-}
