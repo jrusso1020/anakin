@@ -1,122 +1,68 @@
 ---
 version: 2.1
+
+executors:
+  site:
+    docker:
+      - image: cimg/node:24.24.0-browsers
+    working_directory: ~/anakin
+    environment:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      HUSKY: "0"
+
 commands:
-  install_pnpm:
+  setup:
     steps:
+      - checkout
       - run:
-          name: Install pnpm
+          name: Install the pinned Bun CLI
           command: |
-            mkdir -p "$HOME/.local/bin"
-            corepack enable --install-directory "$HOME/.local/bin" pnpm
-            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
-            export PATH="$HOME/.local/bin:$PATH"
-            pnpm --version
+            npm install --prefix "$HOME/.local" "$(node -p 'require("./package.json").packageManager')"
+            echo 'export PATH="$HOME/.local/node_modules/.bin:$PATH"' >> "$BASH_ENV"
+      - restore_cache:
+          keys:
+            - bun-v1-{{ arch }}-{{ checksum "bun.lock" }}
+            - bun-v1-{{ arch }}-
+      - run: bun install --frozen-lockfile
+
 jobs:
   dependencies:
-    docker:
-      - image: cimg/node:24.24.0-browsers
-    working_directory: ~/anakin
+    executor: site
     steps:
-      - checkout
-      - install_pnpm
-      - restore_cache:
-          keys:
-            - pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-            - pnpm-packages-v2-{{ .Branch }}
-            - pnpm-packages-v2
-      - run:
-          name: Install Puppeteer Dependencies
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y libgbm1
-      - run:
-          name: Install Dependencies
-          command: |
-            pnpm install --frozen-lockfile
+      - setup
       - save_cache:
-          name: Save pnpm Package Cache
-          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
+          key: bun-v1-{{ arch }}-{{ checksum "bun.lock" }}
           paths:
-            - ~/.local/share/pnpm/store
-      - save_cache:
-          key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
-          paths:
-            - ~/anakin
+            - ~/.bun/install/cache
+            - ~/.cache/puppeteer
   format:
-    docker:
-      - image: cimg/node:24.24.0
-    working_directory: ~/anakin
+    executor: site
     steps:
-      - restore_cache:
-          key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
-      - install_pnpm
-      - restore_cache:
-          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-      - run:
-          name: Format
-          command: |
-            pnpm format:check
+      - setup
+      - run: bun run format:check
   lint:
-    docker:
-      - image: cimg/node:24.24.0
-    working_directory: ~/anakin
+    executor: site
     steps:
-      - restore_cache:
-          key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
-      - install_pnpm
-      - restore_cache:
-          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-      - run:
-          name: Lint
-          command: |
-            pnpm lint:check
+      - setup
+      - run: bun run lint:check
   type-check:
-    docker:
-      - image: cimg/node:24.24.0
-    working_directory: ~/anakin
+    executor: site
     steps:
-      - restore_cache:
-          key: v1-repo-{{ .Branch }}-{{ .Environment.CIRCLE_SHA1 }}
-      - install_pnpm
-      - restore_cache:
-          key: pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-      - run:
-          name: Type Check
-          command: |
-            pnpm type-check
+      - setup
+      - run: bun run type-check
   build:
-    docker:
-      - image: cimg/node:24.24.0-browsers
-    working_directory: ~/anakin
+    executor: site
     resource_class: large
     steps:
-      - checkout
-      - install_pnpm
-      - restore_cache:
-          keys:
-            - pnpm-packages-v2-{{ .Branch }}-{{ checksum "pnpm-lock.yaml" }}
-            - pnpm-packages-v2-{{ .Branch }}
-            - pnpm-packages-v2
-      - run:
-          name: Install Puppeteer Dependencies
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y libgbm1
-      - run:
-          name: Install Dependencies
-          command: |
-            pnpm install --frozen-lockfile
-      - run:
-          name: Test
-          command: pnpm test
-      - run:
-          name: Build
-          command: |
-            pnpm build
+      - setup
+      - run: bun run test
+      - run: bun run build
+      - run: bun run verify
       - persist_to_workspace:
           root: .
           paths:
-            - .
+            - public
+            - scripts/deploy-site.sh
   deploy:
     docker:
       - image: cimg/aws:2026.07.1

@@ -1,12 +1,11 @@
-import React from "react"
-import { Link } from "gatsby"
+import type { Post } from "@/lib/posts"
 
 import Tags from "src/components/tags"
 import BlogDateAndTime from "src/components/blogDateAndTime"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface Props {
-  node: any
+  node: Post
 }
 
 const PostPreview = ({ node }: Props) => {
@@ -22,12 +21,12 @@ const PostPreview = ({ node }: Props) => {
             />
           </div>
           <CardTitle className="text-2xl font-bold leading-tight">
-            <Link
+            <a
               className="text-foreground hover:text-primary transition-colors duration-200"
-              to={node.fields.slug}
+              href={node.fields.slug}
             >
               {title}
-            </Link>
+            </a>
           </CardTitle>
         </div>
       </CardHeader>
@@ -46,8 +45,8 @@ const PostPreview = ({ node }: Props) => {
           />
 
           <div className="flex items-center pt-4">
-            <Link
-              to={node.fields.slug}
+            <a
+              href={node.fields.slug}
               className="inline-flex items-center text-primary hover:text-primary/80 font-medium transition-all duration-200 hover:translate-x-1 group"
             >
               Read more
@@ -64,7 +63,7 @@ const PostPreview = ({ node }: Props) => {
                   d="M9 5l7 7-7 7"
                 />
               </svg>
-            </Link>
+            </a>
           </div>
         </div>
       </CardContent>

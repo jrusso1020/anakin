@@ -1,5 +1,3 @@
-import React from "react"
-import { Link } from "gatsby"
 import { cn } from "@/lib/utils"
 
 const sections = [
@@ -11,10 +9,9 @@ const sections = [
 
 interface Props {
   pathname: string
-  onNavigate?: () => void
 }
 
-const NavLinks = ({ pathname, onNavigate }: Props) => {
+const NavLinks = ({ pathname }: Props) => {
   const section = pathname.split("/")[1]
   const current =
     sections.find(({ to }) => to === `/${section}/`) ?? sections[0]
@@ -23,9 +20,9 @@ const NavLinks = ({ pathname, onNavigate }: Props) => {
     <ul className="space-y-1">
       {sections.map(({ to, label }) => (
         <li key={to}>
-          <Link
-            to={to}
-            onClick={onNavigate}
+          <a
+            href={to}
+            aria-current={current.to === to ? "page" : undefined}
             className={cn(
               "block rounded-md px-4 py-2.5 text-sm font-medium transition-colors",
               "hover:bg-accent hover:text-accent-foreground",
@@ -36,7 +33,7 @@ const NavLinks = ({ pathname, onNavigate }: Props) => {
             )}
           >
             {label}
-          </Link>
+          </a>
         </li>
       ))}
     </ul>

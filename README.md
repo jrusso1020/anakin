@@ -1,15 +1,27 @@
-## Boredhacking
+# Bored Hacking
 
-This is the repo behind https://boredhacking.com, the personal website and blog for James Russo. It was developed using Gatsby.js and the blog starter template.
+James Russo’s [blog and personal website](https://boredhacking.com). This branch trials Astro and Bun against Gatsby. See the [comparison and release checklist](docs/plans/2026-12-20-astro-bun.md).
 
-## Development
+## Local development
 
-Use Node 24.24.0 from `.tool-versions` and pnpm 12.30.1 from `package.json`. With the pinned Node release, run `corepack enable pnpm` once. Install with `pnpm install --frozen-lockfile`, then run `pnpm develop`.
+Use Bun 1.5.0 from `package.json` and Node 24.24.0 from `.tool-versions` for the remaining tooling. Run `bun install --frozen-lockfile`, then `bun run dev`.
 
-Run `pnpm test`, `pnpm format:check`, `pnpm lint:check` and `pnpm type-check` before submitting a change. Use `pnpm build` and `pnpm serve` to check the production site.
+Astro builds static pages from the existing posts in `content/blog`. The Markdown processor supports trusted HTML in posts. Keep existing slugs and comment identifiers stable. The Projects page loads React in the browser for the interactive demos. Disqus and analytics stay off in local previews.
 
-Gatsby 5.16.1 requires Node below 26. Keep the local and CircleCI Node versions in sync. The pnpm workspace configuration tracks native dependency permissions, version overrides and patches. Check these against a clean install when changing Gatsby or Parcel.
+## Checks
+
+```sh
+bun run test
+bun run lint:check
+bun run format:check
+bun run type-check
+bun run build
+bun run verify
+bun run serve
+```
+
+The build writes to `public/` and uses Puppeteer with Chrome for social images. Run verification after building. To compare Gatsby with Astro, build Gatsby at `67dbe550` in another checkout using `pnpm install --frozen-lockfile` and `pnpm build`. From this branch, run `bun run compare /absolute/path/to/gatsby/public`. Use the same browser and fonts for both builds because the comparison checks the generated images byte for byte.
 
 ## Releases
 
-CircleCI publishes from main. The deploy script uploads versioned assets before page data and HTML. It retains older bundles for open tabs. Keep the removal worker at `/sw.js` for returning visitors. If an older release is still cached, compare the HTML and script responses at the origin and CloudFront before invalidating stale paths. A successful HTTP status alone can hide an HTML fallback for a missing script.
+CircleCI restricts deployment to main. The deployment script uploads versioned assets before HTML and retains prior bundles for open tabs. Keep the removal worker at `/sw.js` for returning visitors. Compare HTML, scripts and response headers at the origin and CloudFront when investigating stale releases. Check the response body because missing scripts can return an HTML fallback with a successful status.

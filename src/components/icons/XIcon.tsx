@@ -1,5 +1,4 @@
-import React from "react"
-import { IconProps } from "./types"
+import type { IconProps } from "./types"
 
 // https://github.com/simple-icons/simple-icons/blob/develop/icons/x.svg
 export const XIcon = (props: IconProps) => (

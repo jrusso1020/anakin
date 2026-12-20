@@ -17,8 +17,7 @@
     "node": true
   },
   "globals": {
-    "__PATH_PREFIX__": "readonly",
-    "__BASE_PATH__": "readonly",
+    "Astro": "readonly",
     "React": "readonly",
     "JSX": "readonly"
   },
@@ -55,8 +54,6 @@
     ".cache/**",
     "dist/**",
     "build/**",
-    "*.d.ts",
-    "gatsby-*.js",
-    "gatsby-*.ts"
+    "*.d.ts"
   ]
 }

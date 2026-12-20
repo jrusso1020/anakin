@@ -1,4 +1,3 @@
-import React from "react"
 import { GithubIcon, LinkedInIcon, XIcon } from "../icons"
 
 const profiles = [

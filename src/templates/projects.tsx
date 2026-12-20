@@ -1,9 +1,7 @@
 import React, { useRef } from "react"
 import { ArrowUpRight, ArrowUp, Star } from "lucide-react"
 
-import Layout from "@/components/layout"
 import { EarBriefSample, ProjectVideo } from "@/components/projectMedia"
-import SEO from "@/components/seo"
 
 const studio = "https://hyperframes.studio/"
 const source = "https://github.com/heygen-com/hyperframes"
@@ -123,7 +121,7 @@ function ProjectLink({
   )
 }
 
-function Projects({ location }: { location: Location }) {
+function Projects() {
   const activePlayer = useRef<HTMLMediaElement | null>(null)
 
   function handlePlay(event: React.SyntheticEvent) {
@@ -134,7 +132,7 @@ function Projects({ location }: { location: Location }) {
   }
 
   return (
-    <Layout location={location} wide>
+    <>
       <div className="[&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-current">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl 2xl:text-[2.5rem]">
           Project notes
@@ -236,16 +234,8 @@ function Projects({ location }: { location: Location }) {
           ))}
         </section>
       </div>
-    </Layout>
+    </>
   )
 }
-
-export const Head = () => (
-  <SEO
-    title="Projects"
-    pathname="/projects/"
-    description="Explore James Russo’s work on HyperFrames at HeyGen, EarBrief, open-source tools, and side projects going back to 2019."
-  />
-)
 
 export default Projects

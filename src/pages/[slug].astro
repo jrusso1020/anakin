@@ -1,0 +1,38 @@
+---
+import { Picture } from "astro:assets"
+import Page from "@/layouts/Page.astro"
+import BlogPost from "@/templates/blog-post"
+import { posts, articleHtml } from "@/lib/posts"
+
+export function getStaticPaths() {
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, previous: posts[i + 1], next: posts[i - 1] },
+  }))
+}
+const post = { ...Astro.props.post, html: await articleHtml(Astro.props.post) }
+---
+
+<Page
+  title={post.frontmatter.title}
+  description={post.frontmatter.description}
+  keywords={post.frontmatter.tags}
+  pathname={post.fields.slug}
+  image={post.banner || `/__og-image/${post.slug}.png`}
+  twitterCard={post.banner ? "summary_large_image" : "summary"}
+>
+  <BlogPost {...Astro.props} post={post}>
+    {post.bannerSource && (
+      <Picture
+        src={post.bannerSource}
+        formats={["avif", "webp"]}
+        widths={[300, 600, 1200]}
+        width={1200}
+        sizes="(min-width: 1200px) 1200px, 100vw"
+        quality={90}
+        alt={post.frontmatter.bannerAlt || post.frontmatter.title}
+        class="block w-full object-cover"
+      />
+    )}
+  </BlogPost>
+</Page>

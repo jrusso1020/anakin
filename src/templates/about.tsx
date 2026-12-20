@@ -1,26 +1,8 @@
-import React from "react"
-import { graphql } from "gatsby"
-
-import Layout from "src/components/layout"
 import H1 from "src/components/H1"
-import SEO from "src/components/seo"
 
-interface Props {
-  location: Location
-  data: {
-    site: {
-      siteMetadata: {
-        title: string
-      }
-    }
-  }
-}
-
-const About = ({ data, location }: Props) => {
-  const siteTitle = data.site.siteMetadata.title
-
+export default function About() {
   return (
-    <Layout location={location} title={siteTitle}>
+    <>
       <H1>About Me</H1>
       <div
         className="prose prose-lg max-w-none
@@ -395,37 +377,6 @@ const About = ({ data, location }: Props) => {
           </li>
         </ul>
       </div>
-    </Layout>
+    </>
   )
 }
-
-export const Head = () => (
-  <SEO
-    title="About"
-    keywords={[
-      "boredhacking",
-      "bored hacking",
-      "bored",
-      "hacking",
-      "james russo",
-      "james",
-      "russo",
-      "blog",
-      "gatsby",
-      "javascript",
-      "react",
-    ]}
-  />
-)
-
-export default About
-
-export const pageQuery = graphql`
-  query {
-    site {
-      siteMetadata {
-        title
-      }
-    }
-  }
-`
