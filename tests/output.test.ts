@@ -322,3 +322,15 @@ test("HyperFrames is a framework across cards, project details, About and search
     expect(text).toContain("renderer")
   }
 })
+
+test("only the two project films and audio sample are marked for measurement on each surface", () => {
+  for (const path of ["index.html", "projects/index.html"]) {
+    const $ = load(read(path))
+    expect(
+      $("video[data-project-media]")
+        .map((_, el) => $(el).attr("data-project-media"))
+        .get()
+    ).toEqual(["hyperframes", "earbrief"])
+    expect($('audio[data-project-media="sample"]')).toHaveLength(1)
+  }
+})

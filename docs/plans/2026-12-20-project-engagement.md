@@ -1,0 +1,21 @@
+# Project engagement measurement
+
+Tier 3. James approved measuring Projects clicks and actual demo starts, halfway plays and completions with the existing Google tag, followed by a PR, CI and deployment. Start in codex/project-engagement from the deployed redesign 2a44a8c1. Leave local mockups in main alone.
+
+## Baseline and goals
+
+The deployed provider queues one pageview on the two production hosts when Do Not Track allows it, then requests the tag after load and idle or the two-second fallback. No custom project or demo events exist. The previous builds passed 22 tests. Keep analytics loading, DNT, navigation, accessibility, media controls and Disqus unchanged. Google documents [automatic YouTube tracking](https://support.google.com/analytics/answer/9216061), [event calls](https://developers.google.com/analytics/devguides/collection/ga4/events) and [naming rules](https://support.google.com/analytics/answer/13316687). Both launch films use native HTML video. Use [played ranges](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/played) for watch coverage.
+
+## Reviewed implementation and acceptance
+
+- Observe internal anchor clicks to the Projects page from other pages, including navigation, search and deep links. Ignore canceled navigation such as the homepage's inline plays, same-page anchors, and unrelated URLs. A click is intent, not a confirmed landing. Do not delay navigation to wait for tracking.
+- Mark the two videos and the audio sample in both existing layouts. Emit a start for actual playback, half for at least 50% distinct media coverage, and complete on natural end with at least 90% coverage. Report once per player per page load. Seeking, resuming, looping, buffering or re-opening a dialog must not inflate counts. Keep the audio sample separate.
+- Send only allowlisted event names through the existing production queue. No new provider, cookies, identity, URL parameters, search text, titles, custom dimensions or registration. Use the default GA4 page context. Keep all progress state in memory. Existing opt-outs, blockers, reporting delay and very early navigations can cause undercounts. Do not attempt to bypass these.
+- Verify negative cases before shipping. Run the project gates plus an isolated browser on both layouts with analytics requests intercepted before transmission. Check the normal tag payload, DNT, seeking, completion, replay, partial and canceled actions and pageviews. Review the complete diff for disclosure, duplicate events and interaction regressions.
+- Release via PR and green checks on the expected commit, monitor main deployment and verify the published behavior without sending synthetic analytics. If needed revert through the same process. Delivery to Google is only established by aggregate reports. The launch weekend and short pre-redesign availability of Projects do not provide a reliable comparison period for new events.
+
+## Evidence
+
+- Frozen install and original 10 tests passed. The two new interaction tests failed before implementation. Added allowlisted media markers in both layouts and document listeners only in the existing production tracking branch. Corrected the test harness to normalize cross-realm arrays and allow the Projects page to omit the navigation listener.
+- The three event families are demo_hyperframes, demo_earbrief and sample_earbrief with suffixes _start, _half and _complete. projects_click tracks navigation to Projects. Use GA4 total users by event and source page for unique counts. Do not sum users across rows. No historical event backfill.
+- Reviewed the full diff. Event names derive only from a fixed map, opt-outs never install listeners and the app makes no additional provider requests on load. Browser testing with parallel tabs initially interfered with native page transitions. Ran the flows in foreground tabs sequentially and waited for navigation to finish. The real tag with all collection requests intercepted produced a single click, one pageview per page, starts on both surfaces, half and complete for full plays, and no false completion after a seek. DNT emitted no tag or collection requests. No app errors in either foreground run. 12 unit and 13 output tests passed, as did lint, formatting, types, build, unchanged feed and sitemap, and diff checks.
