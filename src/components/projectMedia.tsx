@@ -46,6 +46,7 @@ export function ProjectVideo({ project }: { project: keyof typeof demos }) {
   return (
     <div className="relative overflow-hidden project-player">
       <video
+        data-project-media={project}
         {...props}
         src={demo.file + ".mp4"}
         poster={demo.poster}
@@ -112,6 +113,7 @@ export function EarBriefSample({ className }: { className: string }) {
         </button>
       )}
       <audio
+        data-project-media="sample"
         {...props}
         className="w-full min-w-0"
         aria-label="EarBrief Daily sample"
