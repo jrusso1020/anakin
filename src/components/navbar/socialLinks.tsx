@@ -11,7 +11,7 @@ const profiles = [
 ]
 
 const SocialLinks = () => (
-  <div className="flex flex-wrap items-center gap-2 mt-2 lg:mt-0 lg:justify-center lg:gap-4">
+  <div className="profiles">
     {profiles.map(({ label, href, Icon }) => (
       <a
         key={href}
@@ -20,10 +20,9 @@ const SocialLinks = () => (
         title={label}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-8 min-w-8 items-center justify-center gap-2 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Icon aria-hidden="true" className="size-4 lg:size-5" />
-        {Icon !== XIcon && <span className="hidden lg:inline">{label}</span>}
+        <span>{Icon === XIcon ? "@Rames_Jusso" : label}</span>
       </a>
     ))}
   </div>

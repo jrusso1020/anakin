@@ -109,22 +109,6 @@
   .gatsby-resp-image-link:hover {
     @apply shadow-none;
   }
-
-  /* Subtle fade-in animation only */
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .animate-fade-in-up {
-    animation: fadeInUp 0.6s ease-out forwards;
-  }
 }
 
 /* Preserve the previous CSS build's precision on long lists of cards. */

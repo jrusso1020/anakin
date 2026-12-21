@@ -24,15 +24,15 @@ const SEO = ({
   pathname,
   published,
   noindex,
-  twitterCard = "summary",
+  twitterCard = "summary_large_image",
   children,
 }: Props) => {
   const metaDescription =
     description ||
-    "Blog discussing software engineering, web development, technology, and life "
+    "James Russo on software engineering, the decisions behind the code, and the projects he builds after hours."
   const defaultTitle = "Bored Hacking"
   // Use provided image or fall back to default
-  const ogImage = image || "/images/boredhacking.jpg"
+  const ogImage = image || "/__og-image/home.png"
   const siteImage = ogImage.startsWith("http")
     ? ogImage
     : `${siteUrl}/${ogImage.startsWith("/") ? ogImage.slice(1) : ogImage}`

@@ -1,0 +1,25 @@
+---
+import { ArrowRight } from "lucide-react"
+import type { Post } from "@/lib/posts"
+interface Props {
+  post: Post
+}
+const { post } = Astro.props
+const format = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+})
+---
+
+<li data-topics={post.frontmatter.tags.join(" ")}>
+  <a href={post.fields.slug}>
+    <time datetime={post.published.toISOString().slice(0, 10)}>
+      {format.format(post.published)}
+    </time>
+    <span>{post.frontmatter.title}</span>
+    <small>{post.timeToRead} min</small>
+    <ArrowRight aria-hidden="true" size={17} />
+  </a>
+</li>

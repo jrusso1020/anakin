@@ -1,7 +1,11 @@
 ---
-import Layout from "@/components/layout"
+import Wordmark from "@/components/Wordmark.astro"
+import SearchDialog from "@/components/Search.astro"
+import { Sun, Moon, Search } from "lucide-react"
+import SocialLinks from "@/components/navbar/socialLinks"
 import SEO, { type Props as Metadata } from "@/components/seo"
 import "@/styles/globals.css"
+import "@/styles/site.css"
 import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import manifest from "../../static/manifest.webmanifest?raw"
 
@@ -9,18 +13,28 @@ interface Props extends Metadata {
   wide?: boolean
 }
 const { wide, ...metadata } = Astro.props
+const path = Astro.url.pathname
+const links = [
+  {
+    label: "Writing",
+    url: path === "/" ? "#writing" : "/#writing",
+    active: path !== "/projects/" && path !== "/about/" && !metadata.noindex,
+  },
+  { label: "Projects", url: "/projects/", active: path === "/projects/" },
+  { label: "About", url: "/about/", active: path === "/about/" },
+]
 const icons: { src: string; sizes: string }[] = JSON.parse(manifest).icons
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
-    <meta name="theme-color" content="#663399" />
+    <meta name="theme-color" content="#06090d" />
     <link
       rel="preload"
       as="font"
@@ -30,6 +44,7 @@ const icons: { src: string; sizes: string }[] = JSON.parse(manifest).icons
     />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    <link rel="icon" href="/pointer.svg" type="image/svg+xml" />
     {icons.map((icon) => (
       <link rel="apple-touch-icon" sizes={icon.sizes} href={"/" + icon.src} />
     ))}
@@ -42,17 +57,78 @@ const icons: { src: string; sizes: string }[] = JSON.parse(manifest).icons
     <SEO {...metadata} pathname={Astro.url.pathname} />
     <script is:inline>
       try {
-        if (localStorage.getItem("blog-theme") === "dark")
-          document.documentElement.classList.add("dark")
+        if (localStorage.getItem("blog-theme") === "light")
+          document.documentElement.classList.remove("dark")
       } catch {
-        /* Storage is unavailable. Keep the light default. */
+        /* Storage is unavailable. Keep the dark default. */
       }
     </script>
   </head>
   <body>
-    <Layout pathname={Astro.url.pathname} wide={wide}>
-      <slot />
-    </Layout>
+    <a href="#content" class="skip">
+      Skip to content
+    </a>
+    <div class="site">
+      <header class="mast">
+        <a href="/" class="brand" aria-label="Bored Hacking">
+          <Wordmark />
+        </a>
+        <nav aria-label="Main">
+          {links.map(({ label, url, active }) => (
+            <a
+              href={url}
+              aria-current={
+                active
+                  ? metadata.published || path.startsWith("/tags/")
+                    ? "location"
+                    : "page"
+                  : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="utilities">
+          <button
+            data-find
+            hidden
+            aria-label="Search writing and projects"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Meta+k Control+k"
+            title="Search writing and projects (⌘K or Ctrl+K)"
+          >
+            <Search size={19} aria-hidden="true" />
+            <kbd aria-hidden="true">⌘K</kbd>
+          </button>
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to light mode"
+            hidden
+          >
+            <Sun aria-hidden="true" className="hidden dark:block" size={21} />
+            <Moon aria-hidden="true" className="dark:hidden" size={20} />
+          </button>
+        </div>
+      </header>
+      <main
+        id="content"
+        class:list={[path === "/" ? "front" : wide ? "collection" : "reader"]}
+      >
+        <slot />
+      </main>
+      <footer class="colophon">
+        <p>
+          © {new Date().getFullYear()} James Russo · Built with{" "}
+          <a href="https://astro.build/">Astro</a>
+        </p>
+        <a href="/tags/">Tags</a>
+        <a href="/rss.xml">RSS</a>
+        <SocialLinks />
+      </footer>
+    </div>
+    <SearchDialog />
     <script>
       import "../lib/navigation"
       import "../lib/providers"

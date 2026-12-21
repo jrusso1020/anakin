@@ -1,12 +1,205 @@
 ---
+import { Image } from "astro:assets"
+import { ArrowUpRight, ChevronDown, Play, Headphones, X } from "lucide-react"
 import Page from "@/layouts/Page.astro"
-import PostPreview from "@/components/postPreview"
+import BaySunset from "@/components/BaySunset.astro"
+import RecentPost from "@/components/RecentPost.astro"
+import SocialLinks from "@/components/navbar/socialLinks"
+import PostRow from "@/components/PostRow.astro"
+import film from "@/assets/after-hours/film.png"
+import headphones from "@/assets/after-hours/headphones.png"
+import { hyperframesDescription } from "@/lib/projects"
 import { posts } from "@/lib/posts"
+import { demos, sample } from "@/lib/demos"
 import { keywords } from "@/lib/site"
+import "@/styles/home.css"
+const picks = [
+  {
+    id: "hyperframes",
+    art: film,
+    description: hyperframesDescription,
+  },
+  {
+    id: "earbrief",
+    art: headphones,
+    description: "My newsletters, turned into audio for my morning walk.",
+  },
+] as const
 ---
 
-<Page title="All posts" image="/__og-image/home.png" keywords={keywords}>
-  {posts.map((node) => (
-    <PostPreview node={node} />
-  ))}
+<Page
+  title="All posts"
+  image="/__og-image/home.png"
+  keywords={keywords}
+  twitterCard="summary_large_image"
+>
+  <div class="intro">
+    <div>
+      <h1>
+        Hey, I’m James Russo<span>.</span>
+      </h1>
+      <p>
+        I lead the <a href="/projects/#hyperframes">HyperFrames</a> team at
+        HeyGen. <br />I write about the decisions behind the code.
+      </p>
+      <SocialLinks />
+    </div>
+    <BaySunset />
+  </div>
+  <section id="writing" aria-labelledby="writing-heading">
+    <h2 id="writing-heading" class="section-title">
+      Writing
+    </h2>
+    <ol class="recent">
+      {posts.slice(0, 4).map((post) => (
+        <RecentPost post={post} />
+      ))}
+    </ol>
+    <details class="archive">
+      <summary class="more">
+        <span>All {posts.length} posts</span>
+        <span>Show less</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </summary>
+      <a class="browse" href="/tags/">
+        Browse by topic →
+      </a>
+      <ol class="rows" start="5">
+        {posts.slice(4).map((post) => (
+          <PostRow post={post} />
+        ))}
+      </ol>
+    </details>
+  </section>
+  <section class="work" aria-labelledby="projects-heading">
+    <h2 id="projects-heading" class="section-title">
+      Projects
+    </h2>
+    <a class="more" href="/projects/">
+      All projects <ArrowUpRight aria-hidden="true" size={16} />
+    </a>
+    <div class="picks">
+      {picks.map(({ id, description, art }) => (
+        <article>
+          <Image src={art} width={240} alt="" format="webp" quality={94} />
+          <div>
+            <h3>
+              <a href={"/projects/#" + id}>{demos[id].name}</a>
+            </h3>
+            <p>{description}</p>
+            <div class="actions">
+              <a
+                href={"/projects/#" + id}
+                data-demo={id}
+                aria-haspopup="dialog"
+              >
+                <Play size={13} fill="currentColor" aria-hidden="true" />
+                Watch {id === "hyperframes" ? "demo" : "film"}
+              </a>
+              {id === "hyperframes" ? (
+                <a href="https://hyperframes.studio/">
+                  Try Studio <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              ) : (
+                <a
+                  href="/projects/#earbrief"
+                  data-demo="sample"
+                  aria-haspopup="dialog"
+                >
+                  <Headphones size={16} aria-hidden="true" />
+                  Listen
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    {picks.map(({ id }) => {
+      const demo = demos[id]
+      return (
+        <dialog id={id} aria-label={demo.name + " launch film"}>
+          <form method="dialog">
+            <strong>{demo.name}</strong>
+            <button aria-label="Close">
+              <X aria-hidden="true" />
+            </button>
+          </form>
+          <video
+            controls
+            preload="none"
+            playsinline
+            aria-label={demo.description}
+            src={demo.file + ".mp4"}
+          >
+            <track
+              kind="captions"
+              label="English"
+              srclang="en"
+              src={demo.file + ".vtt"}
+            />
+          </video>
+          <p hidden role="alert">
+            Video unavailable. <a href={demo.fallback}>Watch on X</a>
+          </p>
+          <a href={"/projects/#" + id}>More about {demo.name}</a>
+        </dialog>
+      )
+    })}
+    <dialog id="sample" aria-label="EarBrief audio sample">
+      <form method="dialog">
+        <strong>EarBrief Daily</strong>
+        <button aria-label="Close">
+          <X aria-hidden="true" />
+        </button>
+      </form>
+      <audio
+        controls
+        preload="none"
+        aria-label="EarBrief Daily sample"
+        data-src={sample}
+      ></audio>
+      <p hidden role="alert">
+        Audio unavailable.{" "}
+        <a href="https://earbrief.com/#sample">Listen on EarBrief</a>
+      </p>
+      <a href="/projects/#earbrief">More about EarBrief</a>
+    </dialog>
+  </section>
 </Page>
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "[data-demo]"
+  )) {
+    const modal = document.getElementById(link.dataset.demo!)
+    const player = modal?.querySelector<HTMLMediaElement>("audio,video")
+    if (!(modal instanceof HTMLDialogElement) || !player) continue
+    const error = modal.querySelector<HTMLElement>('[role="alert"]')!
+    player.addEventListener("error", () => {
+      error.hidden = false
+    })
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return
+      event.preventDefault()
+      modal.showModal()
+      if (player.dataset.src && !player.src) player.src = player.dataset.src
+      // Keep native controls available when autoplay is restricted.
+      player.play().catch((reason) => {
+        if (reason.name === "NotSupportedError") error.hidden = false
+      })
+    })
+    modal.addEventListener("close", () => player.pause())
+    modal.addEventListener("click", (event) => {
+      if (event.target !== modal) return
+      const rect = modal.getBoundingClientRect()
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        modal.close()
+    })
+  }
+</script>

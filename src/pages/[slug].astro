@@ -2,6 +2,8 @@
 import { Picture } from "astro:assets"
 import Page from "@/layouts/Page.astro"
 import "prismjs/themes/prism-tomorrow.css"
+import { passages, matrixSlug } from "@/lib/passages"
+import DecisionMatrix from "@/components/DecisionMatrix.astro"
 import BlogPost from "@/templates/blog-post"
 import { posts, articleHtml } from "@/lib/posts"
 
@@ -11,7 +13,10 @@ export function getStaticPaths() {
     props: { post, previous: posts[i + 1], next: posts[i - 1] },
   }))
 }
-const post = { ...Astro.props.post, html: await articleHtml(Astro.props.post) }
+const { post } = Astro.props
+const { html } = passages(await articleHtml(post))
+const table = post.slug === matrixSlug && html.match(/<table>[\s\S]*?<\/table>/)
+const [before, after] = table ? html.split(table[0]) : [html, ""]
 ---
 
 <Page
@@ -25,6 +30,7 @@ const post = { ...Astro.props.post, html: await articleHtml(Astro.props.post) }
   <BlogPost {...Astro.props} post={post}>
     {post.bannerSource && (
       <Picture
+        slot="banner"
         src={post.bannerSource}
         formats={["avif", "webp"]}
         widths={[300, 600, 1200]}
@@ -35,5 +41,8 @@ const post = { ...Astro.props.post, html: await articleHtml(Astro.props.post) }
         class="block w-full object-cover"
       />
     )}
+    <Fragment set:html={before} />
+    {table && <DecisionMatrix table={table[0]} />}
+    <Fragment set:html={after} />
   </BlogPost>
 </Page>

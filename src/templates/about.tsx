@@ -1,26 +1,27 @@
-import H1 from "src/components/H1"
+import SocialLinks from "@/components/navbar/socialLinks"
 
 export default function About() {
   return (
     <>
-      <H1>About Me</H1>
-      <div
-        className="prose prose-lg max-w-none
-        prose-headings:text-foreground
-        prose-p:text-muted-foreground prose-p:leading-relaxed
-        prose-a:text-primary prose-a:font-semibold prose-a:underline
-        prose-a:decoration-primary/60 prose-a:underline-offset-3
-        prose-a:hover:decoration-primary
-        prose-strong:text-foreground prose-strong:font-semibold
-        prose-ul:text-muted-foreground prose-li:text-muted-foreground"
-      >
+      <div className="author" id="james-russo">
+        <img src="/images/profile-192.webp" width={88} height={88} alt="" />
+        <div>
+          <h1>James Russo</h1>
+          <p>San Francisco, CA</p>
+        </div>
+      </div>
+      <SocialLinks />
+      <div className="story">
         <p>
-          Hi I&apos;m James Russo and this is where I&apos;ll be writing down my
-          thoughts and experiences mostly involving software and web
-          development. However, fair warning any number of other topics can pop
-          up into this blog. This is my first attempt at a blog, and as an
-          engineer I apologize in advance for my writing and design skills.
-          Hopefully they will improve as I work on this more and more.
+          I started <a href="/hello-world/">Bored Hacking</a> in 2019 to write
+          about what I was learning as an engineer. These days I write about{" "}
+          <a href="/coding-with-ai-agents-2026/">working with coding agents</a>{" "}
+          and the decisions behind the software I build.
+        </p>
+        <p>
+          Some of my <a href="/projects/">side projects</a> start with a small
+          annoyance. I built <a href="/projects/#earbrief">EarBrief</a> because
+          I had more newsletters than time to read them.
         </p>
 
         <h2>What I&apos;m up to now</h2>
@@ -42,7 +43,8 @@ export default function About() {
           >
             HyperFrames
           </a>
-          , our open-source code-to-video framework.
+          , our open-source code-to-video framework with a visual editor and a
+          renderer.
         </p>
 
         <h2>My journey so far</h2>
@@ -226,7 +228,7 @@ export default function About() {
           </li>
           <li>
             <a
-              href="https://techcruch.com"
+              href="https://techcrunch.com"
               target="_blank"
               rel="noopener noreferrer"
             >

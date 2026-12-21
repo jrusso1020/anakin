@@ -1,27 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Headphones, Play } from "lucide-react"
 
-const demos = {
-  hyperframes: {
-    name: "HyperFrames",
-    description:
-      "HyperFrames launch film, from HTML to MP4 with a coding agent.",
-    poster: "/media/projects/hyperframes.jpg",
-    file: "/media/projects/hyperframes-launch",
-    duration: "0:50",
-    fallback: "https://x.com/HeyGen/status/2044827454460871072",
-    style: "aspect-video max-h-80 bg-slate-100 dark:bg-slate-800",
-  },
-  earbrief: {
-    name: "EarBrief",
-    description: "EarBrief launch film, Keep up. Head out.",
-    poster: "/media/projects/earbrief.png",
-    file: "/media/projects/earbrief-film",
-    duration: "0:20",
-    fallback: "https://x.com/rames_jusso/status/2099890991025004654",
-    style: "aspect-square max-h-72 bg-violet-100/60 dark:bg-violet-300/10",
-  },
-}
+import { demos, sample } from "@/lib/demos"
 
 function usePlayer<T extends HTMLMediaElement>() {
   const ref = useRef<T>(null)
@@ -64,7 +44,7 @@ export function ProjectVideo({ project }: { project: keyof typeof demos }) {
   const { start, failed, props } = usePlayer<HTMLVideoElement>()
 
   return (
-    <div className="relative overflow-hidden rounded-lg ring-1 ring-border focus-within:ring-2 focus-within:ring-teal-600 lg:self-center xl:self-start">
+    <div className="relative overflow-hidden project-player">
       <video
         {...props}
         src={demo.file + ".mp4"}
@@ -95,7 +75,7 @@ export function ProjectVideo({ project }: { project: keyof typeof demos }) {
             className="group absolute inset-0 flex cursor-pointer items-end justify-start p-3"
             onClick={() => start()}
           >
-            <span className="inline-flex items-center gap-2 rounded-full bg-black/80 px-3 py-2 text-sm font-medium text-white group-hover:bg-black">
+            <span className="inline-flex items-center gap-2 rounded-md bg-black/85 px-3 py-2 font-mono text-sm font-medium text-white group-hover:bg-black">
               <Play aria-hidden="true" size={14} fill="currentColor" />
               Watch film
               <span className="text-xs tabular-nums text-white/80">
@@ -111,9 +91,6 @@ export function ProjectVideo({ project }: { project: keyof typeof demos }) {
 
 export function EarBriefSample({ className }: { className: string }) {
   const { start, failed, props } = usePlayer<HTMLAudioElement>()
-  const sample =
-    "https://earbrief.com/sample/earbrief-tech-briefing-preview.mp3"
-
   if (failed) {
     return (
       <a className={className} href="https://earbrief.com/#sample">

@@ -3,21 +3,10 @@ import { ArrowUpRight, ArrowUp, Star } from "lucide-react"
 
 import { EarBriefSample, ProjectVideo } from "@/components/projectMedia"
 
-import { archive } from "@/lib/projects"
+import { archive, projectId } from "@/lib/projects"
 
 const studio = "https://hyperframes.studio/"
 const source = "https://github.com/heygen-com/hyperframes"
-
-const linkStyle =
-  "inline-flex cursor-pointer min-h-10 items-center gap-1 font-semibold text-teal-700 dark:text-primary hover:underline underline-offset-4"
-const headingStyle =
-  "text-3xl sm:text-4xl lg:text-3xl xl:text-[clamp(2.25rem,3vw,3.125rem)] font-bold tracking-tight leading-tight"
-const featureStyle =
-  "grid items-start gap-4 py-7 md:grid-cols-[0.9fr_1.1fr] md:gap-7 lg:grid-cols-[1fr_1fr] xl:grid-cols-[0.9fr_1.1fr] 2xl:gap-12 scroll-mt-24 lg:scroll-mt-0"
-const noteStyle =
-  "mt-3 text-base leading-relaxed text-foreground/75 xl:text-lg 2xl:text-xl 2xl:leading-normal"
-const actionsStyle =
-  "mt-3 flex flex-wrap gap-x-5 gap-y-1 xl:text-lg 2xl:gap-x-10 2xl:text-xl"
 
 function ProjectLink({
   href,
@@ -27,7 +16,7 @@ function ProjectLink({
   children: React.ReactNode
 }) {
   return (
-    <a className={linkStyle} href={href}>
+    <a className="project-link" href={href}>
       {children}
       <ArrowUpRight className="size-[1.15em]" aria-hidden="true" />
     </a>
@@ -45,109 +34,88 @@ function Projects() {
   }
 
   return (
-    <>
-      <div className="[&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-current">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl 2xl:text-[2.5rem]">
-          Project notes
-        </h1>
-        <p className="mt-2 mb-1 text-lg md:mb-4 text-foreground/70 2xl:text-xl">
-          Things I’m building, exploring, and learning from along the way.
-        </p>
+    <div className="projects">
+      <h1>Projects</h1>
+      <p className="project-intro">
+        What I build at HeyGen and what I hack on after hours.
+      </p>
 
-        <section
-          aria-label="Featured projects"
-          onPlayCapture={handlePlay}
-          className="divide-y divide-border border-b border-border"
-        >
-          <article id="hyperframes" className={featureStyle}>
-            <div>
-              <h2 className={headingStyle}>
-                HyperFrames{" "}
-                <span className="inline-block text-lg font-medium tracking-normal text-foreground/65 2xl:text-2xl">
-                  at HeyGen
-                </span>
-              </h2>
-              <p className={noteStyle}>
-                I lead the team behind this open-source video editor. One thing
-                I worked on was{" "}
-                <a
-                  href={source + "/pull/7379"}
-                  className="underline decoration-foreground/40 underline-offset-4 hover:decoration-current"
-                >
-                  keeping the preview sharp
-                </a>{" "}
-                as you scrub through a video.
-              </p>
-              <p className="mt-4 flex items-center gap-3 font-semibold sm:text-lg 2xl:text-xl">
-                <Star aria-hidden="true" strokeWidth={1.7} />
-                100k+ GitHub stars
-              </p>
-              <div className={actionsStyle}>
-                <ProjectLink href={studio}>Try Studio</ProjectLink>
-                <ProjectLink href={source}>See the code</ProjectLink>
-              </div>
+      <section
+        aria-label="Featured projects"
+        onPlayCapture={handlePlay}
+        className="featured"
+      >
+        <article id="hyperframes" className="feature">
+          <div>
+            <h2 className="feature-name">
+              HyperFrames <span className="at-company">at HeyGen</span>
+            </h2>
+            <p className="feature-note">
+              I lead the team building HyperFrames, an open-source code-to-video
+              framework. You can write a scene in HTML, fine-tune it in the
+              visual editor, and use the renderer to export an MP4.
+            </p>
+            <p className="milestone">
+              <Star aria-hidden="true" size={18} />
+              100k+ GitHub stars
+            </p>
+            <div className="feature-actions">
+              <ProjectLink href={studio}>Try Studio</ProjectLink>
+              <ProjectLink href={source}>See the code</ProjectLink>
             </div>
-            <ProjectVideo project="hyperframes" />
-          </article>
-          <article id="earbrief" className={featureStyle}>
-            <div>
-              <h2 className={headingStyle}>EarBrief</h2>
-              <p className={noteStyle}>
-                My newsletters kept piling up. I built a way to listen to them
-                on my morning walk. I made the launch film with HyperFrames.
-              </p>
-              <div className={actionsStyle}>
-                <EarBriefSample className={linkStyle} />
-                <ProjectLink href="https://earbrief.com/">
-                  Visit EarBrief
-                </ProjectLink>
-              </div>
+          </div>
+          <ProjectVideo project="hyperframes" />
+        </article>
+        <article id="earbrief" className="feature">
+          <div>
+            <h2 className="feature-name">EarBrief</h2>
+            <p className="feature-note">
+              My newsletters kept piling up. I built a way to listen to them on
+              my morning walk. I made the launch film with{" "}
+              <a href="#hyperframes">HyperFrames</a>.
+            </p>
+            <div className="feature-actions">
+              <EarBriefSample className="project-link" />
+              <ProjectLink href="https://earbrief.com/">
+                Visit EarBrief
+              </ProjectLink>
             </div>
-            <ProjectVideo project="earbrief" />
-          </article>
-        </section>
+          </div>
+          <ProjectVideo project="earbrief" />
+        </article>
+      </section>
 
-        <section className="pt-6" aria-labelledby="all-projects">
-          <h2
-            id="all-projects"
-            className="text-2xl font-bold tracking-tight 2xl:text-[1.625rem]"
-          >
-            All projects
-          </h2>
-          {archive.map(({ year, projects }) => (
-            <div key={year} className="mt-5">
-              <h3 className="mb-1 font-mono text-sm font-medium text-foreground/65">
-                {year}
-              </h3>
-              <ul className="divide-y divide-border">
-                {projects.map(({ name, description, href, action }) => {
-                  const Icon = href.startsWith("#") ? ArrowUp : ArrowUpRight
-                  return (
-                    <li key={name}>
-                      <a
-                        href={href}
-                        className="group grid items-baseline gap-x-6 gap-y-1 py-3 md:grid-cols-[1fr_2fr_9rem] lg:grid-cols-[1fr_1.6fr_8rem] xl:grid-cols-[1fr_2.6fr_9rem]"
-                      >
-                        <span className="font-semibold 2xl:text-lg">
-                          {name}
-                        </span>
-                        <span className="text-foreground/75">
-                          {description}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-teal-700 dark:text-primary group-hover:underline underline-offset-4 md:justify-self-end">
-                          {action}
-                          <Icon aria-hidden="true" className="size-4" />
-                        </span>
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </section>
-      </div>
-    </>
+      <section className="history" aria-labelledby="all-projects">
+        <h2 id="all-projects" className="section-title">
+          All projects
+        </h2>
+        {archive.map(({ year, projects }) => (
+          <div key={year} className="mt-5">
+            <h3 className="year">{year}</h3>
+            <ul className="releases">
+              {projects.map(({ name, description, href, action }) => {
+                const Icon = href.startsWith("#") ? ArrowUp : ArrowUpRight
+                return (
+                  <li key={name} id={projectId(name)}>
+                    <a
+                      href={href}
+                      className="group grid items-baseline gap-x-6 gap-y-1 py-3 md:grid-cols-[1fr_2fr_9rem] lg:grid-cols-[1fr_1.6fr_8rem] xl:grid-cols-[1fr_2.6fr_9rem]"
+                    >
+                      <span className="font-semibold 2xl:text-lg">{name}</span>
+                      <span className="release-note">{description}</span>
+                      <span className="project-link">
+                        {action}
+                        <Icon aria-hidden="true" className="size-4" />
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+      </section>
+    </div>
   )
 }
 
