@@ -25,7 +25,7 @@ The [players](../src/components/projectMedia.tsx) use local poster images and MP
 
 Pin two projects. They share a story that neither project page tells on its own.
 
-- **[HyperFrames](https://hyperframes.studio/) · At HeyGen.** “I lead the team at HeyGen building an open-source video editor you can control with code.” Show Studio, then link to [the source](https://github.com/heygen-com/hyperframes) and, for readers who want specifics, [how I worked on scrubbing through full-quality video](https://github.com/heygen-com/hyperframes/pull/7379). The project passed 100,000 GitHub stars. Use a milestone instead of a live counter.
+- **[HyperFrames](https://hyperframes.studio/) · At HeyGen.** “I lead the team building HyperFrames, an open-source code-to-video framework with a visual editor and a renderer.” Show Studio and link to [the source](https://github.com/heygen-com/hyperframes). The project passed 100,000 GitHub stars. Use a milestone instead of a live counter.
 - **[EarBrief](https://earbrief.com/#sample) · Side project.** “I wanted to catch up on my newsletters while I walked. I started with a script that turned them into a podcast. Now I make a weekday tech and AI briefing.” Play the public sample here. The [20-second film James made with HyperFrames](https://x.com/rames_jusso/status/2099890991025004654) is the bridge between the two projects.
 
 ### Project archive

@@ -1,6 +1,8 @@
 ---
 import Page from "@/layouts/Page.astro"
+import "@/styles/projects.css"
 import Projects from "@/templates/projects"
+import { demos } from "@/lib/demos"
 ---
 
 <Page
@@ -11,4 +13,12 @@ import Projects from "@/templates/projects"
   description="Explore James Russo’s work on HyperFrames at HeyGen, EarBrief, open-source tools, and side projects going back to 2019."
 >
   <Projects client:load />
+  <noscript>
+    <p class="story">
+      Watch the launch films for{" "}
+      <a href={demos.hyperframes.file + ".mp4"}>HyperFrames</a> and{" "}
+      <a href={demos.earbrief.file + ".mp4"}>EarBrief</a>, or{" "}
+      <a href="https://earbrief.com/#sample">listen to an EarBrief sample</a>.
+    </p>
+  </noscript>
 </Page>

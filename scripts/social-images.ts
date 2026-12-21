@@ -32,13 +32,22 @@ try {
   await page.setJavaScriptEnabled(false)
   for (const { name } of cards) {
     const html = await readFile(dir + "/" + name + "/index.html", "utf8")
-    const styles = html.match(
-      /<link rel="stylesheet" href="(\/_astro\/[\w.-]+\.css)">/
+    const styled = html.replace(
+      /<link rel="stylesheet" href="(\/_astro\/[\w.-]+\.css)">/g,
+      (_, path) => "<style>" + inlineStyles(path) + "</style>"
     )
-    if (!styles) throw new Error("No social preview stylesheet for " + name)
-    const css = inlineStyles(styles[1])
+    if (styled === html)
+      throw new Error("No social preview stylesheet for " + name)
     await page.setContent(
-      html.replace(styles[0], () => "<style>" + css + "</style>")
+      styled
+        // The renderer has no HTTP origin. Only inline local built illustrations.
+        .replace(
+          /src="(\/_astro\/[\w.-]+\.webp)"/g,
+          (_, file) =>
+            'src="data:image/webp;base64,' +
+            readFileSync("public" + file).toString("base64") +
+            '"'
+        )
     )
     await page.evaluate(async () => {
       await document.fonts.ready

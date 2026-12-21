@@ -1,14 +1,12 @@
 ---
 import Page from "@/layouts/Page.astro"
-import PostPreview from "@/components/postPreview"
+import PostRow from "@/components/PostRow.astro"
 import { tags } from "@/lib/posts"
 import { tagPath } from "@/lib/tags"
 
 export function getStaticPaths() {
-  // Gatsby's sorted groups wrote the lowercase tag last for case-only collisions.
-  const routes = new Map(tags.map((group) => [tagPath(group.name), group]))
-  return [...routes].map(([path, props]) => ({
-    params: { tag: path.slice("/tags/".length, -1) },
+  return tags.map((props) => ({
+    params: { tag: tagPath(props.name).slice("/tags/".length, -1) },
     props,
   }))
 }
@@ -16,14 +14,17 @@ const { name, items } = Astro.props
 ---
 
 <Page
+  wide
   title={name + " posts"}
   description={"Writing about " + name + " by James Russo."}
 >
-  <h1>
-    {items.length} {items.length === 1 ? "post" : "posts"} tagged with "{name}"
-  </h1>
-  {items.map((node) => (
-    <PostPreview node={node} />
-  ))}
-  <a href="/tags/">All tags</a>
+  <a href="/tags/" class="back">
+    ← All tags
+  </a>
+  <h1>{name}</h1>
+  <ol class="rows">
+    {items.map((post) => (
+      <PostRow post={post} />
+    ))}
+  </ol>
 </Page>

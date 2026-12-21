@@ -1,3 +1,6 @@
+export const hyperframesDescription =
+  "An open-source code-to-video framework with an editor and a renderer."
+
 // Newest public releases first. A pin stays in its original year.
 export const archive = [
   {
@@ -31,7 +34,7 @@ export const archive = [
       },
       {
         name: "HyperFrames",
-        description: "An open-source video editor we built at HeyGen.",
+        description: hyperframesDescription,
         href: "#hyperframes",
         action: "Back to feature",
       },
@@ -86,3 +89,6 @@ export const archive = [
     ],
   },
 ]
+
+export const projectId = (name: string) =>
+  "project-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-")

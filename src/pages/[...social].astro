@@ -1,6 +1,9 @@
 ---
-import Home from "@/templates/og-image-default"
-import Article from "@/templates/og-image-template"
+import Wordmark from "@/components/Wordmark.astro"
+import { Image } from "astro:assets"
+import BayScene from "@/components/BayScene.astro"
+import film from "@/assets/after-hours/film.png"
+import headphones from "@/assets/after-hours/headphones.png"
 import { posts, type Post } from "@/lib/posts"
 import "@/styles/globals.css"
 
@@ -30,22 +33,129 @@ const { post, projects } = Astro.props
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
   </head>
-  <body>
+  <body
+    style="
+      width: 1200px;
+      height: 630px;
+      background: #06090d;
+      color: #f7f6f0;
+      font-family: Inter, sans-serif;
+      display: flex;
+      flex-direction: column;
+      padding: 64px 76px;
+    "
+  >
+    <header
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font:
+          500 26px &quot;JetBrains Mono&quot;,
+          monospace;
+        color: #b6c3c8;
+      "
+    >
+      <div class="brand">
+        <Wordmark />
+      </div>
+      {post
+        ? post.frontmatter.date
+        : projects
+          ? "Projects"
+          : "San Francisco, CA"}
+    </header>
     {post ? (
-      <Article
-        pageContext={{ ...post.frontmatter, timeToRead: post.timeToRead }}
-      />
-    ) : projects ? (
-      <Article
-        pageContext={{
-          title: "Project notes",
-          description:
-            "HyperFrames at HeyGen, EarBrief, and other things I’ve built along the way.",
-          tags: ["Open source", "Side projects", "Demos"],
-        }}
-      />
+      <h1
+        style={`font-size:${post.frontmatter.title.length > 68 ? 61 : 76}px;font-weight:740;line-height:1.11;letter-spacing:-.043em;text-wrap:balance;margin-block:auto`}
+      >
+        {post.frontmatter.title}
+      </h1>
     ) : (
-      <Home pageContext={{}} />
+      <div style="display: flex; align-items: center; gap: 16px; flex: 1">
+        <h1
+          style="
+            font-weight: 740;
+            letter-spacing: -0.05em;
+            font-size: 64px;
+            line-height: 1.1;
+            width: 440px;
+            text-wrap: balance;
+          "
+        >
+          {projects ? "Things I’ve built" : "Hey, I’m James Russo"}
+          <span style="color: #79f2c0">.</span>
+        </h1>
+        <div
+          style="
+            width: 590px;
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+          "
+        >
+          {projects ? (
+            [film, headphones].map((art) => (
+              <Image
+                src={art}
+                width={480}
+                quality={93}
+                format="webp"
+                loading="eager"
+                alt=""
+                style="width:225px"
+              />
+            ))
+          ) : (
+            <BayScene cover />
+          )}
+        </div>
+      </div>
     )}
+    <footer
+      style="
+        display: flex;
+        justify-content: space-between;
+        padding-top: 28px;
+        border-top: 2px solid #293338;
+        color: #79f2c0;
+        font:
+          500 27px &quot;JetBrains Mono&quot;,
+          monospace;
+      "
+    >
+      <span>
+        {post
+          ? "James Russo"
+          : projects
+            ? "HyperFrames · EarBrief"
+            : "Writing & projects"}
+      </span>
+      <span>{post ? post.timeToRead + " min read" : "boredhacking.com"}</span>
+    </footer>
   </body>
 </html>
+<style>
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    color: #f7f6f0;
+    font:
+      750 42px "JetBrains Mono",
+      monospace;
+    letter-spacing: -0.04em;
+  }
+  .brand :global(svg) {
+    width: 44px;
+    height: 44px;
+    color: #79f2c0;
+    margin-right: 15px;
+  }
+  .brand :global(span) {
+    width: 17px;
+    height: 35px;
+    background: #79f2c0;
+    margin-left: 6px;
+  }
+</style>

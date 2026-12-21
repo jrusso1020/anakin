@@ -21,6 +21,7 @@ import "prismjs/components/prism-python"
 import "prismjs/components/prism-ruby"
 import "prismjs/components/prism-yaml"
 
+import { tagPath } from "./tags"
 import { legacyImages } from "./images"
 
 const metadata = z.object({
@@ -195,9 +196,15 @@ export const posts = Object.entries(files)
       b.published.getTime() - a.published.getTime() ||
       b.slug.localeCompare(a.slug)
   )
-export const tags = [...new Set(posts.flatMap((p) => p.frontmatter.tags))]
-  .sort()
-  .map((name) => ({
+// Different capitalizations can share a URL. Keep the existing route and
+// label, but include every matching post once in publication order.
+const topicNames = [...new Set(posts.flatMap((p) => p.frontmatter.tags))].sort()
+export const tags = Array.from(
+  new Map(topicNames.map((name) => [tagPath(name), name])),
+  ([path, name]) => ({
     name,
-    items: posts.filter((post) => post.frontmatter.tags.includes(name)),
-  }))
+    items: posts.filter((post) =>
+      post.frontmatter.tags.some((tag) => tagPath(tag) === path)
+    ),
+  })
+)

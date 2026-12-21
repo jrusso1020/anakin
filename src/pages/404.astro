@@ -1,8 +1,11 @@
 ---
 import Page from "@/layouts/Page.astro"
-import NotFound from "@/templates/404"
 ---
 
 <Page noindex title="404: Not Found">
-  <NotFound />
+  <h1>Page not found</h1>
+  <p class="story">
+    That link goes nowhere. Try the <a href="/#writing">writing archive</a> or{" "}
+    <a href="/projects/">projects</a>.
+  </p>
 </Page>

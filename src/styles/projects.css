@@ -1,0 +1,118 @@
+.projects h1 {
+  margin-bottom: 0.6rem;
+}
+.project-intro {
+  font-size: clamp(1.05rem, 1.6vw, 1.23rem);
+  line-height: 1.6;
+  color: var(--soft);
+  margin-bottom: 1.7rem;
+  text-wrap: pretty;
+}
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.6rem, 4.6vw, 4rem);
+  padding-block: clamp(1.6rem, 3vw, 2.4rem);
+  border-top: 1px solid var(--rule);
+}
+.feature-name {
+  font-weight: 710;
+  font-size: clamp(1.8rem, 3vw, 2.34rem);
+  letter-spacing: -0.038em;
+  line-height: 1.18;
+}
+.at-company,
+.year,
+.milestone {
+  font: 500 0.92rem/1.6 var(--mono);
+  color: var(--quiet);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.feature-note {
+  font-size: clamp(1.04rem, 1.53vw, 1.15rem);
+  line-height: 1.62;
+  color: var(--soft);
+  margin-top: 0.8rem;
+  text-wrap: pretty;
+}
+.milestone,
+.feature-actions,
+.project-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.milestone {
+  margin-top: 1rem;
+  color: var(--soft);
+}
+.milestone svg {
+  color: var(--amber);
+}
+.feature-actions {
+  gap: 0.15rem 1.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.77rem;
+}
+.project-link {
+  display: inline-flex;
+  min-height: 42px;
+  color: var(--mint);
+  font: 550 0.95rem/1.45 var(--mono);
+  letter-spacing: -0.035em;
+}
+.project-link:hover,
+.releases a:hover .project-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-player {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  outline: 1px solid var(--rule);
+  background: var(--wash);
+}
+.project-player:focus-within {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.history {
+  margin-top: 1.9rem;
+}
+.year {
+  color: var(--amber);
+  font-size: 1.04rem;
+  font-weight: 650;
+  margin-top: 1.6rem;
+}
+.releases li {
+  border-bottom: 1px solid var(--rule);
+}
+.releases a {
+  color: var(--ink);
+  align-items: center;
+}
+.release-note {
+  color: var(--soft);
+  line-height: 1.55;
+}
+.releases .project-link {
+  font-size: 0.88rem;
+  min-height: 1.75rem;
+  gap: 0.34rem;
+}
+@media (max-width: 767px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .history {
+    margin-top: 1rem;
+  }
+  .project-intro {
+    margin-bottom: 1.35rem;
+  }
+}

@@ -1,0 +1,236 @@
+.intro {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  margin: clamp(1rem, 1.8vw, 1.6rem) 0 1rem;
+}
+.intro h1 {
+  font-size: clamp(1.6rem, 3.88vw, 3rem);
+  font-weight: 740;
+  line-height: 1.13;
+  letter-spacing: -0.046em;
+  text-wrap: balance;
+}
+.intro h1 span {
+  color: var(--mint);
+}
+.intro p {
+  max-width: 26em;
+  text-wrap: pretty;
+  font-size: clamp(1rem, 1.8vw, 1.24rem);
+  color: var(--soft);
+  line-height: 1.62;
+  letter-spacing: -0.012em;
+  margin-top: 1rem;
+  padding-right: 1rem;
+}
+.intro p a {
+  font-weight: 610;
+}
+.front section {
+  position: relative;
+}
+.more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 44px;
+  gap: 0.4rem;
+  font: 550 0.92rem var(--mono);
+  letter-spacing: -0.045em;
+  list-style: none;
+}
+.more::-webkit-details-marker {
+  display: none;
+}
+.archive:not([open]) summary span + span,
+.archive[open] summary span:first-child {
+  display: none;
+}
+.archive[open] summary svg {
+  transform: rotate(180deg);
+}
+.browse {
+  display: inline-flex;
+  padding: 1rem 0 0.35rem;
+  color: var(--mint);
+  font: 500 0.9rem var(--mono);
+}
+.work {
+  margin-top: clamp(2rem, 3.7vw, 3rem);
+}
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.4rem;
+}
+.picks article {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 1.2rem;
+  align-items: center;
+  padding-right: 1rem;
+}
+.picks article + article {
+  border-left: 1px solid var(--rule);
+  padding: 0 0 0 2rem;
+}
+.picks img {
+  width: 100%;
+  max-width: 7.5rem;
+  justify-self: center;
+}
+html:not(.dark) .picks img {
+  filter: brightness(0.7);
+}
+.picks h3 {
+  font-size: clamp(1.25rem, 2.1vw, 1.56rem);
+  font-weight: 710;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+.picks p {
+  text-wrap: balance;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 32ch;
+  margin: 0.24rem 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 42px;
+  color: var(--mint);
+  font: 550 0.9rem var(--mono);
+  letter-spacing: -0.042em;
+}
+.picks a:hover,
+.browse:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.work dialog {
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 58rem);
+  max-height: 92dvh;
+  padding: 1rem 1.4rem 1.5rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+}
+.work dialog#earbrief,
+.work dialog#sample {
+  width: min(92vw, 34rem);
+}
+.work dialog::backdrop {
+  background: #02050bdb;
+}
+.work form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 1.14rem var(--mono);
+}
+.work form button {
+  padding: 0.6rem;
+}
+.work dialog :is(video, audio) {
+  width: 100%;
+  margin: 0.8rem 0 1rem;
+  max-height: 60dvh;
+}
+.work dialog[open] video {
+  background: #000;
+  aspect-ratio: 16/9;
+}
+.work #earbrief video {
+  aspect-ratio: 1;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .picks article {
+    gap: 0.9rem;
+    grid-template-columns: 22% 1fr;
+  }
+  .picks article + article {
+    padding-left: 1rem;
+  }
+  .actions {
+    gap: 0 1rem;
+  }
+  .actions a {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 760px) {
+  .picks {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+  .picks article,
+  .picks article + article {
+    padding: 0;
+    gap: 1.2rem;
+    border: 0;
+    grid-template-columns: min(23%, 6.5rem) 1fr;
+  }
+}
+@media (max-width: 680px) {
+  #writing:has(.archive:not([open])) .recent > li:nth-child(4) {
+    display: none;
+  }
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+    margin: 1.45rem 0 1.1rem;
+  }
+  .intro h1 {
+    font-size: clamp(1.66rem, 7.3vw, 2.4rem);
+  }
+  .intro p {
+    max-width: 29rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    line-height: 1.55;
+  }
+  .more {
+    font-size: 0.84rem;
+    top: -0.32rem;
+  }
+  .intro p {
+    font-size: clamp(0.9rem, 4.12vw, 1.1rem);
+  }
+  .intro .profiles {
+    margin-top: 0.22rem;
+  }
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  .intro p {
+    font-size: clamp(0.88rem, 1.92vw, 1rem);
+    padding-right: 0;
+  }
+}
+@media (max-width: 360px) {
+  .picks article,
+  .picks article + article {
+    grid-template-columns: 19% 1fr;
+    gap: 0.85rem;
+  }
+  .actions {
+    gap: 0.05rem 0.75rem;
+  }
+  .actions a {
+    font-size: 0.8rem;
+  }
+}

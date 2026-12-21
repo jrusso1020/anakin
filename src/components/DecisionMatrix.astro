@@ -1,0 +1,288 @@
+---
+import { load } from "cheerio"
+import { RotateCcw } from "lucide-react"
+const { table } = Astro.props as { table: string }
+const $ = load(table)
+const criteria = $("th")
+  .slice(1, -1)
+  .map((_, cell) => $(cell).text())
+  .get()
+const options = $("tbody tr")
+  .toArray()
+  .map((row) => {
+    const cells = $(row).find("td")
+    return {
+      name: cells.first().text(),
+      scores: cells
+        .slice(1, -1)
+        .map((_, cell) => parseInt($(cell).text(), 10))
+        .get(),
+    }
+  })
+if (
+  !criteria.includes("User Experience") ||
+  options.length !== 3 ||
+  options.some(
+    ({ scores }) =>
+      scores.length !== criteria.length ||
+      scores.some((n) => !(n >= 1 && n <= 3))
+  )
+)
+  throw new Error("Review decision matrix scores")
+---
+
+<div id="decision-lab">
+  <div class="experiment" hidden>
+    <div class="bar">
+      <a href="#decision-lab">Interactive example</a>
+      <button type="button">
+        <RotateCcw size={14} aria-hidden="true" /> Reset
+      </button>
+    </div>
+    <strong role="status"></strong>
+    <div class="chart">
+      {options.map(({ name, scores }) => (
+        <div class="score" data-scores={scores.join(",")}>
+          {name}
+          <div class="track" aria-hidden="true">
+            <div class="total">
+              <i></i>
+            </div>
+          </div>
+          <b></b>
+        </div>
+      ))}
+    </div>
+    <div class="adjust">
+      <select aria-label="Criterion to weight">
+        {criteria.map((name, i) => (
+          <option value={i} selected={name === "User Experience"}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <span class="weight"></span>
+    </div>
+    <input
+      type="range"
+      min="1"
+      max="5"
+      value="1"
+      aria-label="Importance multiplier"
+    />
+    <div class="scale" aria-hidden="true">
+      <span>Equal weight</span>
+      <span>5× as important</span>
+    </div>
+    <div class="key">
+      Amber shows the points from <span></span>.
+    </div>
+  </div>
+  <details open>
+    <summary>Original scores</summary>
+    <Fragment set:html={table} />
+  </details>
+</div>
+<style>
+  #decision-lab {
+    margin: 1.8em 0;
+    scroll-margin-top: 2rem;
+    font-size: 1rem;
+    --pad: clamp(0.9rem, 4vw, 1.6rem);
+    border: 1px solid var(--rule);
+    border-radius: 0.55rem;
+    overflow: hidden;
+    background: var(--wash);
+  }
+  .experiment {
+    padding: 0.65rem var(--pad) 1.2rem;
+  }
+  .bar,
+  .score,
+  .adjust,
+  .scale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 500 0.84rem/1.4 var(--mono);
+  }
+  .bar a {
+    text-decoration: none;
+    color: var(--mint);
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--soft);
+    min-height: 44px;
+  }
+  button:hover {
+    color: var(--mint);
+  }
+  strong {
+    display: block;
+    font-size: clamp(1.18rem, 3.6vw, 1.52rem);
+    letter-spacing: -0.035em;
+    line-height: 1.3;
+    margin: 0.65rem 0;
+  }
+  .chart {
+    display: grid;
+    gap: 0.86rem;
+    margin: 1.5rem 0;
+  }
+  .score {
+    gap: 1rem;
+  }
+  .track {
+    flex: 1;
+    background: var(--rule);
+    height: 0.9rem;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .total {
+    height: 100%;
+    background: var(--mint);
+    display: flex;
+    justify-content: end;
+  }
+  i {
+    background: var(--amber);
+    border-left: 2px solid var(--wash);
+  }
+  b {
+    width: 2ch;
+    text-align: right;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .adjust {
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
+    gap: 0.6rem;
+  }
+  select {
+    min-width: 0;
+    max-width: 85%;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 0.3rem;
+    padding: 0.5rem;
+    font:
+      550 0.96rem Inter,
+      sans-serif;
+  }
+  .weight {
+    color: var(--amber);
+    font-size: 1.25rem;
+  }
+  input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    accent-color: var(--amber);
+    cursor: ew-resize;
+  }
+  .scale {
+    font-size: 0.76rem;
+    color: var(--quiet);
+  }
+  .key {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 1rem;
+  }
+  .key span {
+    color: var(--amber);
+  }
+  details {
+    background: var(--paper);
+    padding: 0 var(--pad);
+  }
+  summary {
+    padding: 0.9rem 0;
+    color: var(--mint);
+    font: 500 0.86rem var(--mono);
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .total,
+    i {
+      transition: width 180ms ease-out;
+    }
+  }
+  @media (max-width: 470px) {
+    .score {
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+    strong {
+      min-height: 2.6em;
+    }
+  }
+</style>
+<script>
+  const lab = document.querySelector("#decision-lab")
+  if (lab) {
+    const weight = lab.querySelector("input")!
+    const choice = lab.querySelector("select")!
+    const rows = Array.from(
+      lab.querySelectorAll<HTMLElement>(".score"),
+      (el) => ({
+        scores: el.dataset.scores!.split(",").map(Number),
+        total: el.querySelector<HTMLElement>(".total")!,
+        segment: el.querySelector("i")!,
+        result: el.querySelector("b")!,
+        name: el.firstChild!.textContent!.trim(),
+      })
+    )
+    function update() {
+      const factor = weight.valueAsNumber
+      const index = choice.selectedIndex
+      const max = 3 * (choice.length - 1 + Number(weight.max))
+      lab!.querySelector(".weight")!.textContent = factor + "×"
+      weight.setAttribute(
+        "aria-valuetext",
+        factor === 1 ? "Equal weight" : factor + " times as important"
+      )
+      lab!.querySelector(".key span")!.textContent =
+        choice.options[index].text.toLowerCase()
+      const ranking = rows
+        .map((row) => {
+          const weighted = row.scores[index] * factor
+          const points = row.scores.reduce(
+            (sum, n, i) => sum + (index === i ? weighted : n),
+            0
+          )
+          row.total.style.width = (100 * points) / max + "%"
+          row.segment.style.width = (100 * weighted) / points + "%"
+          row.result.textContent = String(points)
+          return { name: row.name, points }
+        })
+        .sort((a, b) => b.points - a.points)
+      const [first, second] = ranking
+      const margin = first.points - second.points
+      lab!.querySelector("strong")!.textContent = margin
+        ? first.name +
+          " leads by " +
+          margin +
+          (margin === 1 ? " point." : " points.")
+        : first.name + " and " + second.name + " tie at " + first.points + "."
+    }
+    choice.addEventListener("change", update)
+    weight.addEventListener("input", update)
+    lab.querySelector("button")!.addEventListener("click", () => {
+      weight.value = "1"
+      choice.selectedIndex = Array.from(choice.options).findIndex(
+        (o) => o.defaultSelected
+      )
+      update()
+    })
+    update()
+    lab.querySelector("details")!.open = false
+    lab.querySelector<HTMLElement>(".experiment")!.hidden = false
+  }
+</script>

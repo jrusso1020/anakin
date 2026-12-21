@@ -1,0 +1,273 @@
+---
+import { Search, X } from "lucide-react"
+---
+
+<dialog id="finder" aria-label="Search writing and projects">
+  <form method="dialog">
+    <Search size={21} aria-hidden="true" />
+    <input
+      type="text"
+      role="searchbox"
+      name="q"
+      spellcheck="false"
+      enterkeyhint="search"
+      placeholder="Search writing and projects"
+      aria-label="Search writing and projects"
+      maxlength="120"
+      autocomplete="off"
+      autofocus
+    />
+    <button type="button" aria-label="Close search">
+      <X size={20} aria-hidden="true" />
+    </button>
+  </form>
+  <p role="status"></p>
+  <div class="matches"></div>
+  <div class="help">↑ ↓ Select　 ↵ Open　 Esc Close</div>
+</dialog>
+<style>
+  #finder {
+    inset: 0;
+    margin: min(12vh, 7rem) auto auto;
+    width: min(94vw, 42rem);
+    max-height: 76dvh;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 0.7rem;
+    box-shadow: 0 1rem 6rem #0005;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  #finder[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #finder::backdrop {
+    background: #02050bba;
+    backdrop-filter: blur(5px);
+  }
+  form {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 0.8rem 0.55rem 1.2rem;
+    color: var(--mint);
+    border-bottom: 1px solid var(--rule);
+  }
+  input {
+    outline-offset: 1px;
+    min-width: 0;
+    flex: 1;
+    font-size: 1.06rem;
+    color: var(--ink);
+    height: 44px;
+  }
+  input::placeholder {
+    color: var(--quiet);
+  }
+  button {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    color: var(--soft);
+  }
+  button:hover {
+    color: var(--mint);
+  }
+  .matches {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.55rem 0.55rem;
+  }
+  .matches :global(a) {
+    display: grid;
+    gap: 0.3rem;
+    border-radius: 0.3rem;
+    padding: 0.85rem;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+  .matches :global(a:is(:hover, :focus-visible)),
+  form:focus-within ~ .matches :global(a:first-child) {
+    background: var(--wash);
+  }
+  .matches :global(a:focus-visible) {
+    outline-offset: -2px;
+  }
+  .matches :global(small),
+  .help,
+  p {
+    font: 500 0.78rem/1.5 var(--mono);
+    color: var(--quiet);
+  }
+  .matches :global(strong) {
+    font-size: 1.08rem;
+    letter-spacing: -0.016em;
+  }
+  .matches :global(span) {
+    font-size: 0.94rem;
+    color: var(--soft);
+  }
+  .matches :global(mark) {
+    color: var(--mint);
+    background: color-mix(in srgb, var(--mint) 10%, transparent);
+  }
+  p,
+  .help {
+    padding: 0.8rem 1.4rem;
+  }
+  .help {
+    border-top: 1px solid var(--rule);
+    text-align: right;
+  }
+  @media (max-width: 600px) {
+    #finder {
+      margin-top: 3dvh;
+      max-height: 85dvh;
+    }
+    .help {
+      display: none;
+    }
+    form {
+      gap: 0.52rem;
+      padding: 0.4rem 0.25rem 0.4rem 0.85rem;
+    }
+    input {
+      font-size: 1rem;
+    }
+  }
+</style>
+<script>
+  import type { SearchEntry } from "@/pages/search.json"
+  const modal = document.querySelector<HTMLDialogElement>("#finder")!
+  const trigger = document.querySelector<HTMLButtonElement>("[data-find]")!
+  const search = modal.querySelector("input")!
+  const status = modal.querySelector("p")!
+  const results = modal.querySelector<HTMLElement>(".matches")!
+  let index: SearchEntry[] | undefined
+  let loading = false
+
+  function highlight(text: string, term: string, excerpt = false) {
+    const part = document.createDocumentFragment()
+    const i = term ? text.toLowerCase().indexOf(term) : -1
+    const offset = i - 48
+    const start = excerpt && offset > 0 ? text.lastIndexOf(" ", offset) + 1 : 0
+    const end = excerpt
+      ? Math.max(start + 155, i + term.length + 40)
+      : text.length
+    if (start) part.append("…")
+    if (i === -1) part.append(text.slice(start, end))
+    else {
+      const mark = document.createElement("mark")
+      mark.textContent = text.slice(i, i + term.length)
+      part.append(text.slice(start, i), mark, text.slice(i + term.length, end))
+    }
+    if (end < text.length) part.append("…")
+    return part
+  }
+
+  function render() {
+    if (!index) return
+    const term = search.value.trim().toLowerCase().replace(/\s+/g, " ")
+    const hits = index
+      .flatMap((entry) => {
+        const title = entry.title.toLowerCase()
+        const exact = title.includes(term)
+        const meta = (entry.topics + " " + entry.label)
+          .toLowerCase()
+          .includes(term)
+        const match = entry.sections.find(([, text]) =>
+          text.toLowerCase().includes(term)
+        )
+        if (!exact && !meta && !match) return []
+        const [id, text] = (!exact && match) || entry.sections[0] || ["", ""]
+        const rank = title === term ? 0 : exact ? 1 : match ? 2 : 3
+        return [{ entry, rank, fragment: exact || !match ? "" : id, text }]
+      })
+      .sort((a, b) => a.rank - b.rank)
+    const shown = term ? hits : hits.slice(0, 4)
+    status.textContent = !term
+      ? "Try an example or read a recent post"
+      : !hits.length
+        ? "No matches. Try a shorter phrase, topic or year."
+        : hits.length + (hits.length === 1 ? " result" : " results")
+    results.replaceChildren()
+    for (const { entry, fragment, text } of shown) {
+      const link = document.createElement("a")
+      link.href = entry.url + (fragment ? "#" + fragment : "")
+      const title = document.createElement("strong")
+      title.append(highlight(entry.title, term))
+      const label = document.createElement("small")
+      label.textContent = entry.label
+      link.append(label, title)
+      if (term && text) {
+        const snippet = document.createElement("span")
+        snippet.append(highlight(text, term, true))
+        link.append(snippet)
+      }
+      results.append(link)
+    }
+    results.scrollTop = 0
+  }
+  async function openSearch() {
+    if (document.querySelector("dialog[open]")) return
+    modal.showModal()
+    search.select()
+    if (index) return render()
+    if (loading) return
+    loading = true
+    status.textContent = "Searching the archive…"
+    try {
+      const response = await fetch("/search.json", {
+        signal: AbortSignal.timeout(12000),
+      })
+      if (!response.ok) throw new Error()
+      index = await response.json()
+      render()
+    } catch {
+      index = undefined
+      status.textContent = "Search couldn’t load. Reopen to retry."
+    } finally {
+      loading = false
+    }
+  }
+  trigger.hidden = false
+  trigger.addEventListener("click", openSearch)
+  search.addEventListener("input", render)
+  modal.querySelector("button")!.addEventListener("click", () => modal.close())
+  modal.querySelector("form")!.addEventListener("submit", (event) => {
+    event.preventDefault()
+    results.querySelector("a")?.click()
+  })
+  modal.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a"))
+      modal.close()
+    if (event.target === modal) {
+      const r = modal.getBoundingClientRect()
+      if (
+        event.clientX < r.left ||
+        event.clientX > r.right ||
+        event.clientY < r.top ||
+        event.clientY > r.bottom
+      )
+        modal.close()
+    }
+  })
+  document.addEventListener("keydown", (event) => {
+    if (event.isComposing) return
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault()
+      if (modal.open) modal.close()
+      else void openSearch()
+      return
+    }
+    if (!modal.open || !["ArrowDown", "ArrowUp"].includes(event.key)) return
+    event.preventDefault()
+    const links = Array.from(results.querySelectorAll("a"))
+    const active = links.findIndex((a) => a === document.activeElement)
+    const next = active + (event.key === "ArrowDown" ? 1 : -1)
+    if (next < 0) search.focus()
+    else links[Math.min(next, links.length - 1)]?.focus()
+  })
+</script>

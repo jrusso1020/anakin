@@ -1,0 +1,249 @@
+---
+const { cover = false } = Astro.props
+// Construct the suspension cable and its vertical hangers together.
+const spans = [
+  [0, 151, 116, 143, 222, 32],
+  [222, 32, 365, 224, 562, 88],
+  [562, 88, 657, 176, 800, 167],
+]
+const cables = spans
+  .map(
+    ([x, y, cx, cy, end, height]) => `M${x} ${y} Q${cx} ${cy} ${end} ${height}`
+  )
+  .join(" ")
+const hangers = spans
+  .flatMap(([x, y, cx, cy, end, height]) => {
+    const count = Math.round((end - x) / 14)
+    return Array.from({ length: count - 1 }, (_, i) => {
+      const t = (i + 1) / count
+      const u = 1 - t
+      const px = Math.round(x * u * u + 2 * cx * u * t + end * t * t)
+      const py = Math.round(y * u * u + 2 * cy * u * t + height * t * t)
+      return `M${px} ${py} V${Math.round(161 + px / 42)}`
+    })
+  })
+  .join(" ")
+// Fixed coordinates keep every replay and backwards scrub reproducible.
+const stars = Array.from({ length: 80 }, (_, i) => ({
+  x: (i * 263 + 33) % 800,
+  y: (i * i * 47 + 13 * i + 1) % 151,
+  r: i % 4 ? 0.9 : 1.6,
+}))
+const ripples = Array.from({ length: 72 }, (_, i) => ({
+  x: (i * 137 + 50) % 800,
+  y: 213 + ((i * 37) % 73),
+  width: 5 + ((i * 11) % 42),
+}))
+---
+
+<svg viewBox="0 0 800 284" aria-hidden="true" class:list={["scene", { cover }]}>
+  <defs>
+    <linearGradient id="twilight" x2="0" y2="1">
+      <stop stop-color="#50386e" />
+      <stop offset=".28" stop-color="#e96a60" />
+      <stop offset=".59" stop-color="#ffb354" />
+      <stop offset=".78" stop-color="#ffe28e" />
+    </linearGradient>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#201442" />
+      <stop offset=".38" stop-color="#6c458e" />
+      <stop offset=".66" stop-color="#e36071" />
+      <stop offset=".86" stop-color="#ffac67" />
+    </linearGradient>
+    <clipPath id="switch-on">
+      <rect class="reveal" width="800" height="284" />
+    </clipPath>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#080e2a" />
+      <stop offset=".34" stop-color="#173777" />
+      <stop offset=".63" stop-color="#5476b2" />
+      <stop offset=".82" stop-color="#ff9b79" />
+    </linearGradient>
+    <linearGradient id="bay-water" x2="0" y2="1">
+      <stop stop-color="#347994" />
+      <stop offset="1" stop-color="#091937" />
+    </linearGradient>
+    <linearGradient id="reflection" x2="0" y2="1">
+      <stop stop-color="#ffeea2" />
+      <stop offset="1" stop-color="#e8795d" />
+    </linearGradient>
+    <pattern id="windows" width="17" height="19" patternUnits="userSpaceOnUse">
+      <path
+        d="M1 1h3v2H1zM6 1h2v2H6zM6 7h2v2H6zM1 13h2v2H1zM11 13h3v2h-3z"
+        fill="#ffe4a3"
+      />
+    </pattern>
+    <pattern id="print" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r=".95" fill="#0b1027" />
+    </pattern>
+    <g id="tower">
+      <path
+        fill="#431932"
+        d="M-24 207L-18 0H-7L-10 207ZM24 207L18 0H7L10 207Z"
+      />
+      <path
+        fill="#f15b3a"
+        d="M-23 207L-18 1H-11L-16 207ZM16 207L10 1H16L22 207Z"
+      />
+      <path
+        fill="#ffb15e"
+        d="M-24 207L-19 1H-17L-21 207ZM14 207L9 1H11L17 207Z"
+      />
+      <path
+        fill="#9c2e36"
+        stroke="#ea5535"
+        stroke-width="2"
+        d="M-13 11H12V17H-13ZM-14 40H13V46H-14ZM-15 72H14V78H-15ZM-15 106H16V113H-15ZM-17 165H17V177H-17Z"
+      />
+      <path
+        fill="#101630"
+        d="M-29 198H29V208H-29ZM-15 0V-8H-13V0ZM12 0V-8H14V0Z"
+      />
+      <g class="lights" fill="#fff6bd">
+        <circle cx="-14" cy="-8" r="2.7" />
+        <circle cx="13" cy="-8" r="2.7" />
+        <path d="M-20 143L-17 5H-15L-18 143ZM16 143L11 5H13L19 143Z" />
+      </g>
+    </g>
+    <path
+      id="city"
+      d="M598 210v-18h12v-12h10v6h14v-22h8v-9h9v33h7v-47h10v26h7l8-48 8 48h4v-22h13v13h5v-28q0-17 8-18q8 1 8 18v42h6v-24h8v9h5v-19h16v34h7v-20h10v-12h9v34h10v36Z"
+    />
+  </defs>
+  <path fill="url(#twilight)" d="M0 0H800V213H0Z" />
+  <path class="dusk" fill="url(#dusk)" d="M0 0H800V213H0Z" />
+  <path class="night" fill="url(#night)" d="M0 0H800V213H0Z" />
+  <g class="lights">
+    <g fill="#fff9db">
+      {stars.map(({ x, y, r }) => (
+        <circle cx={x} cy={y} r={r} />
+      ))}
+      <path id="spark" d="M325 35l1.8 7 6 1.6-6 1.5-1.8 7-1.8-7-6-1.5 6-1.6z" />
+      <use href="#spark" x="302" y="30" />
+      <use href="#spark" x="-202" y="24" />
+    </g>
+  </g>
+  <g class="sun" fill="#ffefab">
+    <circle r="89" opacity=".12" />
+    <circle r="76" opacity=".23" />
+    <circle r="64" />
+    <path
+      d="M-63 18H63M-60 28H60M-55 38H55M-48 48H48"
+      stroke="#ffad53"
+      stroke-width="3"
+    />
+  </g>
+  <g class="moon" fill="#fff3c8">
+    <circle r="52" opacity=".055" />
+    <circle r="42" opacity=".08" />
+    <path d="M10-32A34 34 0 1 0 33 7A29 29 0 0 1 10-32Z" />
+  </g>
+  <g data-layer="Clouds" class="clouds" fill="#ffda9d" opacity=".7">
+    <path d="M0 57h108l22 6h-185ZM62 69h119l-3 2H75ZM265 93h94l49 6H276ZM310 104h65l-6 2h-59ZM490 54h98l57 5H484ZM535 64h122l20 3H534ZM650 97h170v8H604Z" />
+  </g>
+  <path
+    fill="#593e62"
+    d="M0 119L45 115 78 137 126 146 180 179 228 171 262 175 287 187 329 183 358 190 395 181 422 180 458 171 518 189 558 164 598 157 634 167 676 161 800 171V211H0Z"
+  />
+  <path
+    fill="#2b2e53"
+    d="M0 134L87 159 163 181 221 187 267 194 319 190 342 197 402 200 441 190 475 194 524 187 575 195 606 189 646 183 800 186V215H0Z"
+  />
+  <g data-layer="Skyline">
+    <use href="#city" fill="#161f42" />
+    <use href="#city" class="lights" fill="url(#windows)" />
+  </g>
+  <path fill="url(#bay-water)" d="M0 209H800V284H0Z" />
+  <g class="sun-glint" fill="url(#reflection)">
+    <path d="M325 210H509L458 215H368ZM344 218H479L450 222H331ZM365 226H485L465 230H344ZM326 234H449L473 237H344ZM373 242H502L436 245H354ZM350 251H450L469 254H371ZM389 261H476L461 263H374ZM365 272H455L471 274H392Z" />
+  </g>
+  <g class="lights" fill="#86ded1">
+    <path d="M376 210H505L409 214H370ZM381 217H469L455 219H366ZM404 224H482L450 226H387ZM375 231H436L472 234H401ZM392 242H474L441 245H383ZM412 254H462L423 256H402ZM375 266H451L439 268H389Z" />
+  </g>
+  <g fill="#91ccda" opacity=".55" class="water">
+    {ripples.map(({ x, y, width }) => (
+      <rect x={x} y={y} width={width} height="1.5" />
+    ))}
+  </g>
+  <g data-layer="Bridge">
+    <path d={hangers} stroke="#5a283e" stroke-width="1.5" />
+    <path d={cables} fill="none" stroke="#ce493a" stroke-width="4" />
+    <path d="M0 160L800 179V184L0 175Z" fill="#321930" />
+    <path d="M0 162L800 181" stroke="#ef5638" stroke-width="3" />
+    <g
+      clip-path="url(#switch-on)"
+      fill="none"
+      stroke-linecap="round"
+      stroke="#ffe99c"
+    >
+      <path d={cables} stroke-width="3.6" stroke-dasharray=".5 9" />
+      <path d="M0 160L800 179" stroke-dasharray="1 6" stroke-width="2.5" />
+    </g>
+    <use href="#tower" transform="translate(222 21)" />
+    <use href="#tower" transform="translate(562 81) scale(.65)" />
+  </g>
+  <g data-layer="Boat" class="boat">
+    <path d="M-21 0H22L14 6H-15Z" fill="#0a1429" />
+    <path d="M-1-3V-41L-17-3ZM2-3V-34L16-3Z" fill="#fff2c7" />
+    <path
+      d="M-20 10H18M-16 14H6"
+      stroke="#ffda99"
+      stroke-width="2"
+      opacity=".6"
+    />
+  </g>
+  <path
+    fill="#0b1126"
+    d="M0 169L44 176 79 195 132 208 173 245 215 251 254 271 319 284H0ZM800 206L752 217 733 229 703 235 654 264 604 276 568 284H800Z"
+  />
+  <path
+    fill="#202344"
+    d="M0 169L44 176 79 195 132 208 173 245 215 251 254 271 206 260 147 230 130 232 89 204Z"
+  />
+  <path fill="url(#print)" opacity=".22" d="M0 0H800V284H0Z" />
+</svg>
+
+<style>
+  .scene {
+    width: 100%;
+    border-radius: 5px;
+  }
+  .sun {
+    transform: translate(410px, 280px);
+  }
+  .moon {
+    transform: translate(422px, 65px);
+  }
+  .boat {
+    transform: translate(525px, 251px);
+  }
+  .sun-glint {
+    opacity: calc(1 - var(--lights));
+  }
+  .lights {
+    opacity: var(--lights);
+  }
+  .clouds {
+    opacity: calc(0.7 - 0.6 * var(--lights));
+  }
+
+  .cover {
+    --lights: 0;
+  }
+  .cover .night,
+  .cover .dusk {
+    opacity: 0;
+  }
+  .cover .reveal {
+    width: 0;
+  }
+  .cover .sun {
+    transform: translate(410px, 145px);
+  }
+  .cover .moon {
+    transform: translate(422px, 280px);
+  }
+  .cover .boat {
+    transform: translate(558px, 251px);
+  }
+</style>

@@ -1,0 +1,324 @@
+---
+import BayScene from "./BayScene.astro"
+import { Layers, Download } from "lucide-react"
+const layers = ["Bridge", "Skyline", "Boat", "Clouds"]
+---
+
+<figure class="bay" aria-label="Golden Gate Bridge at sunset">
+  <BayScene />
+  <div class="transport" hidden>
+    <button type="button" aria-label="Play sunset">
+      <svg
+        viewBox="0 0 20 20"
+        width="18"
+        height="18"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M4 2L18 10L4 18Z" />
+      </svg>
+    </button>
+    <input
+      type="range"
+      min="0"
+      max="384"
+      value="192"
+      aria-label="Sunset frame"
+    />
+    <span aria-hidden="true">00:08:00</span>
+    <button
+      type="button"
+      class="remix"
+      aria-controls="layers"
+      aria-expanded="false"
+    >
+      <Layers size={16} aria-hidden="true" /> Layers
+    </button>
+  </div>
+  <div id="layers" hidden>
+    <div class="layer-list">
+      {layers.map((name) => (
+        <label>
+          <input type="checkbox" value={name} checked />
+          {name}
+        </label>
+      ))}
+    </div>
+    <button type="button" class="save">
+      <Download size={15} aria-hidden="true" /> Save frame as SVG
+    </button>
+  </div>
+</figure>
+
+<style>
+  .bay {
+    min-width: 0;
+    width: 95%;
+    justify-self: end;
+    padding-top: 0.6rem;
+    --lights: 1;
+  }
+  .transport:not([hidden]) {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    font: 500 clamp(0.76rem, 1vw, 0.94rem) var(--mono);
+    color: var(--soft);
+  }
+  .transport button:first-child {
+    color: var(--mint);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+  }
+  .transport input {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    height: 44px;
+    cursor: ew-resize;
+    background:
+      linear-gradient(
+          to right,
+          var(--mint) var(--progress, 100%),
+          var(--rule) 0
+        )
+        center / 100% 2px no-repeat,
+      repeating-linear-gradient(
+          to right,
+          var(--rule) 0 1px,
+          transparent 1px 10%
+        )
+        center / 100% 12px no-repeat,
+      repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 2%)
+        center / 100% 6px no-repeat;
+  }
+  .transport input::-webkit-slider-thumb {
+    appearance: none;
+    width: 8px;
+    height: 24px;
+    background: var(--amber);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 23%,
+      65% 36%,
+      65% 100%,
+      35% 100%,
+      35% 36%,
+      0 23%
+    );
+  }
+  .transport input::-moz-range-thumb {
+    border: none;
+    border-radius: 0;
+    width: 4px;
+    height: 24px;
+    background: var(--amber);
+  }
+  .remix,
+  .save {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 44px;
+    color: var(--mint);
+    font: 550 0.8rem var(--mono);
+  }
+  .remix[aria-expanded="true"] {
+    color: var(--amber);
+  }
+  #layers {
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    background: var(--wash);
+    padding: 0.35rem 0.85rem;
+    font: 500 0.81rem var(--mono);
+  }
+  .layer-list {
+    display: flex;
+    align-items: center;
+    gap: 0 1rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--rule);
+  }
+  label {
+    display: flex;
+    gap: 0.45rem;
+    min-height: 40px;
+    align-items: center;
+    cursor: pointer;
+  }
+  label input {
+    accent-color: var(--mint);
+    cursor: pointer;
+  }
+  @media (max-width: 850px) {
+    .transport:not([hidden]) {
+      gap: 0.44rem;
+    }
+    .layer-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    .bay {
+      width: 100%;
+      padding-top: 0;
+      margin-bottom: -0.45rem;
+    }
+  }
+</style>
+
+<script is:inline>
+  ;(() => {
+    const bay = document.querySelector(".bay")
+    const controls = bay.querySelector(".transport")
+    const range = controls.querySelector("input")
+    const clock = controls.querySelector("span")
+    const button = controls.querySelector("button")
+    const icon = button.querySelector("path")
+    const motion = matchMedia("(prefers-reduced-motion: reduce)")
+    const last = Number(range.max)
+    const fps = 24
+    let frame = motion.matches ? last / 2 : 0
+    let request = null
+    let wantsPlayback = !motion.matches
+    let visible = false
+    const dusk = bay.querySelector(".dusk")
+    const night = bay.querySelector(".night")
+    const reveal = bay.querySelector(".reveal")
+    const sun = bay.querySelector(".sun")
+    const moon = bay.querySelector(".moon")
+    const boat = bay.querySelector(".boat")
+    const water = bay.querySelector(".water")
+    const clouds = bay.querySelector(".clouds")
+
+    function ease(t) {
+      const u = Math.max(0, Math.min(1, t))
+      return u * u * (3 - 2 * u)
+    }
+    function draw(next) {
+      frame = next
+      // The sky returns to its opening colors as the sailboat passes
+      // behind the right bank. The boat always travels left to right.
+      const progress = next / last
+      const t = (1 - Math.cos(2 * Math.PI * progress)) / 2
+      dusk.style.opacity = ease((t - 0.1) / 0.37)
+      night.style.opacity = ease((t - 0.47) / 0.4)
+      reveal.setAttribute("width", 800 * ease((t - 0.38) / 0.31))
+      const rise = ease((t - 0.48) / 0.49)
+      bay.style.setProperty("--lights", ease((t - 0.33) / 0.4))
+      sun.style.transform = `translate(410px, ${77 + 205 * ease(t / 0.76)}px)`
+      moon.style.transform = `translate(422px, ${240 - 175 * rise}px)`
+      boat.style.transform = `translate(${800 * progress}px, 251px)`
+      water.style.transform = `translateX(${-24 * t}px)`
+      clouds.style.transform = `translateX(${-90 * t}px)`
+      range.value = next
+      range.style.setProperty("--progress", progress * 100 + "%")
+      const seconds = Math.floor(next / fps)
+      const remainder = next % fps
+      range.setAttribute(
+        "aria-valuetext",
+        seconds + " seconds, " + remainder + " frames"
+      )
+      clock.textContent = `00:${String(seconds).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`
+    }
+    function syncPlayback() {
+      const playing =
+        wantsPlayback &&
+        visible &&
+        !document.hidden &&
+        !document.querySelector("dialog[open]")
+      if (!playing) {
+        if (request !== null) cancelAnimationFrame(request)
+        request = null
+        button.setAttribute("aria-label", "Play sunset")
+        icon.setAttribute("d", "M4 2L18 10L4 18Z")
+        return
+      }
+      if (request !== null) return
+      const start = performance.now() - (frame * 1000) / fps
+      button.setAttribute("aria-label", "Pause sunset")
+      icon.setAttribute("d", "M4 3H8V17H4ZM12 3H16V17H12Z")
+      function tick(now) {
+        const elapsed = Math.max(0, now - start)
+        const next = Math.floor((elapsed * fps) / 1000) % last
+        if (next !== frame) draw(next)
+        request = requestAnimationFrame(tick)
+      }
+      request = requestAnimationFrame(tick)
+    }
+    function pause() {
+      wantsPlayback = false
+      syncPlayback()
+    }
+    button.addEventListener("click", () => {
+      wantsPlayback = request === null
+      syncPlayback()
+    })
+    range.addEventListener("pointerdown", pause)
+    range.addEventListener("input", () => {
+      pause()
+      draw(range.valueAsNumber)
+    })
+    motion.addEventListener("change", pause)
+    document.addEventListener("visibilitychange", syncPlayback)
+    // The media and search dialogs are rendered later in the document.
+    document.addEventListener("toggle", syncPlayback, true)
+    const remix = controls.querySelector(".remix")
+    const layers = bay.querySelector("#layers")
+    remix.addEventListener("click", () => {
+      layers.hidden = !layers.hidden
+      remix.setAttribute("aria-expanded", String(!layers.hidden))
+      if (!layers.hidden) pause()
+    })
+    for (const check of layers.querySelectorAll("input")) {
+      const layer = bay.querySelector('[data-layer="' + check.value + '"]')
+      function showLayer() {
+        layer.style.display = check.checked ? "" : "none"
+      }
+      showLayer()
+      check.addEventListener("change", showLayer)
+    }
+    layers.querySelector(".save").addEventListener("click", () => {
+      pause()
+      // All geometry and gradients live inside this SVG. Flatten the few
+      // CSS variables used by the scene to make a portable, still frame.
+      const scene = bay.querySelector(".scene")
+      const copy = scene.cloneNode(true)
+      const originals = scene.querySelectorAll(".lights,.clouds,.sun-glint")
+      copy.querySelectorAll(".lights,.clouds,.sun-glint").forEach((node, i) => {
+        node.style.opacity = getComputedStyle(originals[i]).opacity
+      })
+      copy.setAttribute("width", "1600")
+      copy.setAttribute("height", "568")
+      copy.removeAttribute("aria-hidden")
+      for (const node of [copy, ...copy.querySelectorAll("*")]) {
+        for (const attr of node.getAttributeNames()) {
+          if (attr.startsWith("data-") || attr === "class")
+            node.removeAttribute(attr)
+        }
+      }
+      const file = new Blob([new XMLSerializer().serializeToString(copy)], {
+        type: "image/svg+xml",
+      })
+      const download = document.createElement("a")
+      download.href = URL.createObjectURL(file)
+      download.download = "bored-hacking-bay-" + frame + ".svg"
+      download.click()
+      setTimeout(() => URL.revokeObjectURL(download.href), 30000)
+    })
+    draw(frame)
+    controls.hidden = false
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      syncPlayback()
+    })
+    observer.observe(bay)
+  })()
+</script>

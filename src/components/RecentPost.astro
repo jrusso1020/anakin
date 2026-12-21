@@ -1,0 +1,152 @@
+---
+import { ArrowRight, SlidersHorizontal } from "lucide-react"
+import type { Post } from "@/lib/posts"
+import { matrixSlug } from "@/lib/passages"
+interface Props {
+  post: Post
+}
+const { post } = Astro.props
+const takeaways: Record<string, string> = {
+  "coding-with-ai-agents-2026":
+    "Agents write my code. Most of my work is deciding what to ask for and how to check it.",
+  "coding-with-llms-2026":
+    "Giving Claude Code a fast way to check its work cut down on the back-and-forth.",
+  [matrixSlug]: "Agreeing on the criteria was harder than picking a design.",
+  "strong-opinions-loosely-held-guide-to-ai-hype":
+    "My test for a new AI tool is simple. Can it fix something that slowed me down this week?",
+}
+const date = post.published.toISOString().slice(0, 10)
+---
+
+<li>
+  <div class="stamp">
+    <time datetime={date}>
+      {post.published.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      })}
+    </time>
+    <small>{post.timeToRead} min read</small>
+  </div>
+  <div>
+    <h3>
+      <a href={post.fields.slug}>{post.frontmatter.title}</a>
+    </h3>
+    <p>
+      {takeaways[post.slug] ?? post.excerpt}
+      {post.slug === matrixSlug && (
+        <a class="try" href={post.fields.slug + "#decision-lab"}>
+          <SlidersHorizontal size={13} aria-hidden="true" /> Try it
+        </a>
+      )}
+    </p>
+  </div>
+  <ArrowRight size={19} aria-hidden="true" />
+</li>
+<style>
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 8.5rem 1fr 1.25rem;
+    gap: 1.15rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .stamp {
+    font: 500 0.86rem/1.55 var(--mono);
+    color: var(--soft);
+    letter-spacing: -0.035em;
+    padding-top: 0.2rem;
+  }
+  small {
+    display: block;
+    color: var(--quiet);
+    font-size: 0.82rem;
+    margin-top: 0.34rem;
+  }
+  h3 {
+    font-size: clamp(1.08rem, 2.1vw, 1.34rem);
+    line-height: 1.32;
+    letter-spacing: -0.026em;
+    font-weight: 660;
+    text-wrap: pretty;
+  }
+  h3 a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  li:first-child h3 {
+    color: var(--mint);
+    font-size: clamp(1.38rem, 2.55vw, 1.75rem);
+    letter-spacing: -0.035em;
+  }
+  li > :global(svg) {
+    align-self: center;
+    color: var(--quiet);
+  }
+  li:first-child > :global(svg),
+  li:is(:hover, :focus-within) > :global(svg),
+  h3 a:is(:hover, :focus-visible) {
+    color: var(--mint);
+  }
+  p {
+    font-size: clamp(0.96rem, 1.54vw, 1.055rem);
+    letter-spacing: -0.009em;
+    line-height: 1.5;
+    color: var(--soft);
+    margin-top: 0.32rem;
+    text-wrap: pretty;
+  }
+  .try {
+    position: relative;
+    display: inline-flex;
+    gap: 0.36rem;
+    align-items: center;
+    color: var(--mint);
+    white-space: nowrap;
+    font: 600 0.87rem var(--mono);
+    margin-left: 0.5rem;
+  }
+  .try:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 960px) {
+    li {
+      grid-template-columns: 7.1rem 1fr 1.2rem;
+      gap: 0.7rem;
+    }
+    .stamp,
+    small {
+      font-size: 0.78rem;
+    }
+  }
+  @media (max-width: 680px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      padding: 1.1rem 0;
+    }
+    .stamp {
+      display: flex;
+      gap: 0.8rem;
+      align-items: baseline;
+      padding: 0;
+      color: var(--quiet);
+    }
+    small {
+      margin: 0;
+    }
+    li > :global(svg) {
+      position: absolute;
+      right: 0;
+      top: 1.1rem;
+      pointer-events: none;
+    }
+    p {
+      margin-top: 0.42rem;
+    }
+  }
+</style>
