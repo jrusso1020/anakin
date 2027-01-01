@@ -60,8 +60,6 @@ Over the last 3-5 months at work, I’ve pushed more code than ever while managi
 
 At HeyGen alone, 4,803 of my PRs were merged and I reviewed 20,118 PRs authored by others that ended up merging. My peak across GitHub was 122 of my PRs merged in a day, on November 16. All of these numbers include the work my agents have done through my account, not just the work I’ve done manually.
 
-_PR counts as of 5:14 p.m. Pacific on December 31, 2026._
-
 My current setup has continued to evolve. I would say this changes around every 3-4 months at the current rate.
 
 My Slack-based agent handles pretty much all of my coding tasks. This came through a lot of improvements. For one, the models improved, which allowed me to give them more autonomy. I’ve also put in place more processes and rules to help tune the setup, like using Linear to track work, skills/rules for how to do certain workflows, etc. Over the last year, it went from a single agent/session to a more involved multi-agent/session setup.
